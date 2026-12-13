@@ -101,6 +101,10 @@
   .gr-niv.g5 { background: #C9E0FA; color: #1D4A7A; } .gr-niv.g6 { background: #F8C6C6; color: #7A2525; }
   .titre-comp { font-size: .85rem; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
   .b-d { background: #E7F4EC; color: #2F6B47; } .b-i { background: #FBEBEE; color: #A33A50; }
+  .b-msg { background: #1D1B19; color: #F3EEE4; }
+  .msg-att { white-space: pre-line; font-weight: 500; font-size: .95rem; }
+  .coche { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: .95rem; }
+  .coche input { width: 22px; height: 22px; flex: 0 0 auto; }
   .toast button { margin-left: 10px; padding: 6px 10px; background: var(--accent); color: #fff; }
 
   .accueil { max-width: 420px; margin: 18vh auto 0; text-align: center; padding: 20px; }
@@ -203,12 +207,17 @@
 
     <!-- CASTOR -->
     <section class="vue" id="v-castor">
-      <h2>Message pour le prochain élève qui s'inscrit</h2>
+      <h2>Message pour un élève (à sa prochaine arrivée)</h2>
       <div class="pile">
-        <textarea id="txt-prochain" placeholder="Ex. : Bravo pour ton travail d'hier!"></textarea>
-        <button class="plein" id="btn-prochain">Programmer</button>
-        <div class="note" id="note-prochain"></div>
+        <input id="msg-num" list="dl-eleves" inputmode="numeric" maxlength="3" placeholder="# de l'élève (ex. 412)">
+        <datalist id="dl-eleves"></datalist>
+        <div class="note" id="msg-qui"></div>
+        <textarea id="txt-eleve" placeholder="Ex. : Viens me voir, tu as oublié un numéro sur ta dernière évaluation."></textarea>
+        <button class="plein" id="btn-eleve">Programmer</button>
       </div>
+      <h2><span id="t-attente">Messages en attente (0)</span></h2>
+      <div class="carte" id="l-attente"></div>
+      <div class="note">L'élève voit le message en prenant sa présence et le ferme lui-même avec « J'ai lu! ».</div>
 
       <h2>Afficher maintenant au tableau</h2>
       <div class="pile">
@@ -237,6 +246,7 @@
         <input id="nouvelle-place" placeholder="Ex. : Bistro, Table basse 2, Pupitre 14">
         <button class="plein" id="btn-place">+</button>
       </div>
+      <button class="sec" id="btn-places-std" style="width:100%;margin-top:8px">+ Ajouter les places standard manquantes</button>
       <div class="carte" id="l-nomsplaces" style="margin-top:8px"></div>
     </section>
 
@@ -247,6 +257,9 @@
         <input type="file" id="file-prenoms" accept=".txt,.csv,text/plain">
         <div class="note" id="note-prenoms"></div>
       </div>
+
+      <h2>Police des prénoms au TBI</h2>
+      <select id="sel-police"></select>
 
       <h2>Portail ÉMA (billets)</h2>
       <div class="pile">
@@ -299,7 +312,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   let prenoms = E.lirePrenoms();
-  let config = {}, live = {}, places = {}, hist = {}, listes = {}, absences = {}, defis = {}, comps = {};
+  let config = {}, live = {}, places = {}, hist = {}, listes = {}, absences = {}, defis = {}, comps = {}, msgEleves = {};
   let c = null, user = null;
   let filtreNiv = 0;
 
@@ -348,6 +361,7 @@
     E.onValue(E.r('live'), (s) => { live = s.val() || {}; tout(); }, refus);
     E.onValue(E.r('places'), (s) => { places = s.val() || {}; tout(); }, refus);
     E.onValue(E.r('listes'), (s) => { listes = s.val() || {}; tout(); }, refus);
+    E.onValue(E.r('messagesEleves'), (s) => { msgEleves = s.val() || {}; tout(); }, refus);
     E.onValue(E.query(E.r('presences'), E.orderByKey(), E.startAt(E.ilYaJours(35))), (s) => { hist = s.val() || {}; tout(); }, refus);
     E.onValue(E.query(E.r('comportements'), E.orderByKey(), E.startAt(E.ilYaJours(1))), (s) => { comps = s.val() || {}; tout(); }, refus);
     E.onValue(E.query(E.r('defis'), E.orderByKey(), E.startAt(E.ilYaJours(1))), (s) => { defis = s.val() || {}; tout(); }, refus);
@@ -389,21 +403,88 @@
     if (action === 'plus' || action === 'moins') { extra.vol = Math.max(0, Math.min(1, (m.vol ?? 0.6) + (action === 'plus' ? 0.1 : -0.1))); action = 'vol'; }
     ecrire(E.set(E.r('live/musique'), { action, ...extra, ts: Date.now() }));
   };
-  $('m-titre').onclick = () => {
+  const nomListe = (id = 'tout') => id === 'tout' ? 'Toutes les chansons' : id.startsWith('d:') ? id.slice(2)
+    : (((config.playlists || {})[id.slice(2)] || {}).nom || 'Liste');
+  const cmdMusique = (action, extra = {}) => ecrire(E.set(E.r('live/musique'), { action, ...extra, ts: Date.now() }));
+  const nomFichier = (c) => c.split('/').pop().replace(/\.[^.]+$/, '');
+
+  $('m-titre').onclick = () => ficheMusique();
+  function ficheMusique() {
     const m = live.musiqueEtat || {}, liste = m.liste || [];
-    sheet(`<h3>🎵 Musique du TBI</h3><div class="carte">${liste.map((t, i) =>
-      `<div class="item tap" data-piste="${i}"><div class="qui" style="font-weight:${i === m.i ? 800 : 500}">${i === m.i && m.joue ? '▶ ' : ''}${esc(t)}</div></div>`).join('')}</div>
+    if (m.attente) {
+      sheet(`<h3>Musique du TBI</h3><div class="note">Sur le TBI, touche « Activer la musique » (en haut à gauche) pour autoriser le dossier. C'est demandé une fois par session, à moins d'avoir choisi « Autoriser à chaque visite ».</div>
+        <div class="pile" style="margin-top:10px"><button class="sec" id="sh-fermer">Fermer</button></div>`);
+      $('sh-fermer').onclick = fermerSheet; return;
+    }
+    const active = m.listeActive || 'tout';
+    const ids = ['tout', ...(m.dossiers || []).map((d) => 'd:' + d), ...Object.keys(config.playlists || {}).map((k) => 'p:' + k)];
+    sheet(`<h3>Musique du TBI</h3>
+      <div class="titre-comp">Liste</div>
+      <div class="chips">${ids.map((id, k) => `<button data-liste="${k}" class="${id === active ? 'on' : ''}">${id.startsWith('d:') ? '📁 ' : id.startsWith('p:') ? '★ ' : ''}${esc(nomListe(id))}</button>`).join('')}</div>
+      <div class="ligne"><button class="sec" id="sh-alea">🔀 Aléatoire : ${m.aleatoire ? 'oui' : 'non'}</button><button class="sec" id="sh-listes">✎ Mes listes</button></div>
+      <div class="titre-comp">${esc(nomListe(active))} · ${liste.length} chanson${liste.length > 1 ? 's' : ''}</div>
+      <div class="carte">${liste.map((t, i) =>
+        `<div class="item tap" data-piste="${i}"><div class="qui" style="font-weight:${i === m.i ? 800 : 500}">${i === m.i && m.joue ? '▶ ' : ''}${esc(t)}</div></div>`).join('') || '<div class="vide">Aucune chanson.</div>'}</div>
       <div class="pile" style="margin-top:10px"><button class="sec" id="sh-fermer">Fermer</button></div>`);
-    document.querySelectorAll('[data-piste]').forEach((el) => el.onclick = () => {
-      ecrire(E.set(E.r('live/musique'), { action: 'piste', i: Number(el.dataset.piste), ts: Date.now() })); fermerSheet();
+    document.querySelectorAll('[data-liste]').forEach((b) => b.onclick = () => {
+      const id = ids[Number(b.dataset.liste)]; cmdMusique('liste', { id }); toast(`Liste : ${nomListe(id)}`); fermerSheet();
     });
+    document.querySelectorAll('[data-piste]').forEach((el) => el.onclick = () => { cmdMusique('piste', { i: Number(el.dataset.piste) }); fermerSheet(); });
+    $('sh-alea').onclick = () => { cmdMusique('aleatoire', { on: !m.aleatoire }); toast(m.aleatoire ? 'Ordre normal' : 'Ordre aléatoire'); fermerSheet(); };
+    $('sh-listes').onclick = ficheListes;
     $('sh-fermer').onclick = fermerSheet;
-  };
+  }
+
+  function ficheListes() {
+    const pl = config.playlists || {};
+    const entrees = Object.entries(pl).sort((a, b) => a[1].nom.localeCompare(b[1].nom, 'fr'));
+    sheet(`<h3>Mes listes</h3>
+      <div class="note">Chaque sous-dossier du dossier de musique est déjà une liste (📁). Ici, tu fais tes propres mélanges (★).</div>
+      <div class="carte" style="margin-top:8px">${entrees.map(([k, p]) =>
+        `<div class="item tap" data-pl="${k}"><div class="qui">★ ${esc(p.nom)}</div><span class="heure">${(p.pistes || []).length} chansons</span></div>`).join('')
+        || '<div class="vide">Aucune liste pour l\'instant.</div>'}</div>
+      <div class="pile" style="margin-top:10px"><button class="plein" id="sh-new">+ Nouvelle liste</button><button class="sec" id="sh-fermer">Fermer</button></div>`);
+    document.querySelectorAll('[data-pl]').forEach((el) => el.onclick = () => editerListe(el.dataset.pl));
+    $('sh-new').onclick = () => editerListe(null);
+    $('sh-fermer').onclick = fermerSheet;
+  }
+
+  function editerListe(id) {
+    const b = ((live.musiqueBiblio || {}).chemins || []).slice();
+    if (!b.length) return toast('Aucune chanson : choisis le dossier de musique sur le TBI');
+    const pl = (id && (config.playlists || {})[id]) || { nom: '', pistes: [] };
+    const sel = new Set(pl.pistes || []);
+    let groupe = null, html = '';
+    b.forEach((c, i) => {
+      const d = c.includes('/') ? c.slice(0, c.lastIndexOf('/')) : '';
+      if (d !== groupe) { groupe = d; html += `<div class="gr-niv">${esc(d || 'Dossier principal')}</div>`; }
+      html += `<label class="coche"><input type="checkbox" data-ch="${i}" ${sel.has(c) ? 'checked' : ''}>${esc(nomFichier(c))}</label>`;
+    });
+    sheet(`<h3>${id ? 'Modifier la liste' : 'Nouvelle liste'}</h3>
+      <input id="sh-nom" placeholder="Nom (ex. Calme, Énergie, Défi)" value="${esc(pl.nom)}">
+      <div class="note" id="sh-compte"></div>
+      <div class="carte" style="margin-top:8px">${html}</div>
+      <div class="pile" style="margin-top:10px"><button class="plein" id="sh-save">Enregistrer</button>
+      ${id ? '<button class="danger" id="sh-del">Supprimer la liste</button>' : ''}<button class="sec" id="sh-fermer">Annuler</button></div>`);
+    const compter = () => { $('sh-compte').textContent = `${document.querySelectorAll('[data-ch]:checked').length} chanson(s) cochée(s)`; };
+    document.querySelectorAll('[data-ch]').forEach((x) => x.onchange = compter); compter();
+    $('sh-save').onclick = () => {
+      const nom = $('sh-nom').value.trim(); if (!nom) return toast('Donne un nom à la liste');
+      const pistes = [...document.querySelectorAll('[data-ch]:checked')].map((x) => b[Number(x.dataset.ch)]);
+      if (!pistes.length) return toast('Coche au moins une chanson');
+      ecrire(E.set(E.r(`config/playlists/${id || Date.now().toString(36)}`), { nom, pistes }), 'Liste enregistrée');
+      fermerSheet();
+    };
+    if ($('sh-del')) $('sh-del').onclick = () => { ecrire(E.remove(E.r(`config/playlists/${id}`)), 'Liste supprimée'); fermerSheet(); };
+    $('sh-fermer').onclick = fermerSheet;
+  }
+
   function vueMusique() {
     const m = live.musiqueEtat || {};
-    $('musique').classList.toggle('on', (m.liste || []).length > 0);
+    $('musique').classList.toggle('on', (m.total || (m.liste || []).length) > 0 || !!m.attente);
     $('m-toggle').textContent = m.joue ? '⏸' : '▶';
-    $('m-titre').textContent = m.titre ? `🎵 ${m.titre}` : `🎵 ${(m.liste || []).length} chansons`;
+    $('m-titre').textContent = m.attente ? '🎵 Touche le TBI pour activer'
+      : m.titre ? `🎵 ${m.titre}` : `🎵 ${nomListe(m.listeActive)} · ${(m.liste || []).length}`;
   }
 
   // ---------- Rendu général ----------
@@ -457,6 +538,7 @@
         <div class="qui"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
         ${att.nums.length && !setAtt.has(n) ? '<span class="badge b-new">nouveau</span>' : ''}
         ${compteComps(n)}
+        ${msgEleves[n] ? '<span class="badge b-msg">✉</span>' : ''}
         ${places[n] ? `<span class="badge b-place">${esc(places[n])}</span>` : ''}
         <span class="heure">${heure(pres[n])}</span>
       </div>`) : `<div class="vide">${c.p ? 'Personne encore.' : 'Hors période : choisis une période en haut.'}</div>`;
@@ -466,6 +548,7 @@
     $('l-attendus').innerHTML = manquants.length ? parNiveau(manquants, (n) => `
       <div class="item tap" data-att="${n}">
         <div class="qui"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
+        ${msgEleves[n] ? '<span class="badge b-msg">✉</span>' : ''}
         ${abs[n] ? '<span class="badge b-abs">absent</span>' : ''}
       </div>`) : `<div class="vide">${att.nums.length ? 'Tout le monde est là! 🎉' : 'Aucune liste attendue pour ce bloc.'}</div>`;
 
@@ -501,9 +584,11 @@
       <div class="pile">
         <label class="note">Place attribuée</label>
         <select id="sh-place">${optionsPlaces(n)}</select>
+        <button class="sec" id="sh-msg">✉ ${msgEleves[n] ? 'Modifier le message en attente' : 'Message à sa prochaine arrivée'}</button>
         <button class="danger" id="sh-retirer">Retirer de la liste des présents</button>
         <button class="sec" id="sh-fermer">Fermer</button>
       </div>`);
+    $('sh-msg').onclick = () => ficheMessage(n);
     document.querySelectorAll('[data-comp]').forEach((b) => b.onclick = () => noterComp(n, b.dataset.comp));
     document.querySelectorAll('[data-delcomp]').forEach((b) => b.onclick = () => {
       E.remove(E.r(`comportements/${c.date}/P${c.p}/${b.dataset.delcomp}`)).then(() => { toast('Effacé'); fichePresent(n); });
@@ -531,8 +616,10 @@
       <div class="pile">
         <button class="plein" id="sh-present">Marquer présent</button>
         <button class="sec" id="sh-absent">${abs ? 'Enlever « absent »' : 'Marquer absent'}</button>
+        <button class="sec" id="sh-msg">✉ ${msgEleves[n] ? 'Modifier le message en attente' : 'Message à sa prochaine arrivée'}</button>
         <button class="sec" id="sh-fermer">Fermer</button>
       </div>`);
+    $('sh-msg').onclick = () => ficheMessage(n);
     $('sh-present').onclick = () => { ecrire(E.set(E.r(`presences/${c.date}/P${c.p}/${n}`), Date.now()), 'Présent'); fermerSheet(); };
     $('sh-absent').onclick = () => {
       const chemin = E.r(`absences/${c.date}/P${c.p}/${n}`);
@@ -654,7 +741,7 @@
 
   // ---------- Castor ----------
   function vueCastor() {
-    $('note-prochain').textContent = live.prochain ? `En attente : « ${live.prochain} »` : '';
+    vueMessagesEleves();
     const pres = presentsNow();
     const courant = $('sel-pour').value;
     $('sel-pour').innerHTML = '<option value="">Pour tout le groupe</option>' + Object.keys(pres).sort().map((n) =>
@@ -667,10 +754,55 @@
       ecrire(E.set(E.r('config/messages'), liste.length ? liste : null));
     });
   }
-  $('btn-prochain').onclick = () => {
-    const t = $('txt-prochain').value.trim(); if (!t) return;
-    ecrire(E.set(E.r('live/prochain'), t), 'Programmé'); $('txt-prochain').value = '';
+  // ---------- Messages pour un élève précis ----------
+  const tousLesNums = () => [...new Set([...Object.keys(prenoms), ...Object.keys(places), ...Object.keys(presentsNow())])].sort(triNiv);
+  function programmer(n, texte) {
+    if (!/^[3-6]\d\d$/.test(n)) return toast('Numéro à 3 chiffres (3XX à 6XX)'), false;
+    if (!texte) return toast('Écris un message'), false;
+    ecrire(E.set(E.r(`messagesEleves/${n}`), { texte, ts: Date.now() }), `Message programmé pour ${E.nom(prenoms, n)}`);
+    return true;
+  }
+  function vueMessagesEleves() {
+    if (document.activeElement !== $('msg-num')) {
+      $('dl-eleves').innerHTML = tousLesNums().map((n) => `<option value="${n}">${esc(E.nom(prenoms, n))}</option>`).join('');
+    }
+    const nums = Object.keys(msgEleves).sort(triNiv);
+    $('t-attente').textContent = `Messages en attente (${nums.length})`;
+    $('l-attente').innerHTML = nums.length ? nums.map((n) => `
+      <div class="item tap" data-msgedit="${n}">
+        <div class="qui"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span>
+          <div class="msg-att">${esc(msgEleves[n].texte)}</div></div>
+        <button class="sec" data-msgdel="${n}" aria-label="Supprimer">✕</button>
+      </div>`).join('') : '<div class="vide">Aucun message programmé.</div>';
+    document.querySelectorAll('[data-msgdel]').forEach((b) => b.onclick = (e) => {
+      e.stopPropagation(); ecrire(E.remove(E.r(`messagesEleves/${b.dataset.msgdel}`)), 'Message supprimé');
+    });
+    document.querySelectorAll('[data-msgedit]').forEach((el) => el.onclick = () => ficheMessage(el.dataset.msgedit));
+  }
+  $('msg-num').oninput = () => {
+    const n = $('msg-num').value.trim();
+    $('msg-qui').textContent = /^[3-6]\d\d$/.test(n) ? `→ ${E.nom(prenoms, n)}${msgEleves[n] ? ' (remplacera le message en attente)' : ''}` : '';
   };
+  $('btn-eleve').onclick = () => {
+    if (programmer($('msg-num').value.trim(), $('txt-eleve').value.trim())) {
+      $('txt-eleve').value = ''; $('msg-num').value = ''; $('msg-qui').textContent = '';
+    }
+  };
+  function ficheMessage(n) {
+    const m = msgEleves[n];
+    sheet(`<h3>✉ ${esc(E.nom(prenoms, n))} <span class="num">#${n}</span></h3>
+      <div class="note">S'affichera à sa prochaine arrivée, jusqu'à ce qu'il ou elle touche « J'ai lu! ».</div>
+      <div class="pile" style="margin-top:8px">
+        <textarea id="sh-txt" placeholder="Ex. : Viens me voir avant de commencer.">${m ? esc(m.texte) : ''}</textarea>
+        <button class="plein" id="sh-prog">Programmer</button>
+        ${m ? '<button class="danger" id="sh-suppr">Supprimer ce message</button>' : ''}
+        <button class="sec" id="sh-fermer">Fermer</button>
+      </div>`);
+    $('sh-prog').onclick = () => { if (programmer(n, $('sh-txt').value.trim())) fermerSheet(); };
+    if ($('sh-suppr')) $('sh-suppr').onclick = () => { ecrire(E.remove(E.r(`messagesEleves/${n}`)), 'Message supprimé'); fermerSheet(); };
+    $('sh-fermer').onclick = fermerSheet;
+    setTimeout(() => $('sh-txt').focus(), 250);
+  }
   $('btn-direct').onclick = () => {
     const t = $('txt-direct').value.trim(); if (!t) return;
     const pour = $('sel-pour').value || null;
@@ -716,6 +848,12 @@
       ecrire(E.set(E.r('config/places'), liste));
     });
   }
+  $('btn-places-std').onclick = () => {
+    const actuelles = nomsPlaces();
+    const manquantes = E.PLACES_DEFAUT.filter((p) => !actuelles.includes(p));
+    if (!manquantes.length) return toast('Toutes les places standard sont déjà là');
+    ecrire(E.set(E.r('config/places'), [...actuelles, ...manquantes]), `${manquantes.length} place${manquantes.length > 1 ? 's' : ''} ajoutée${manquantes.length > 1 ? 's' : ''}`);
+  };
   $('btn-place').onclick = () => {
     const t = $('nouvelle-place').value.trim(); if (!t) return;
     if (nomsPlaces().includes(t)) return toast('Cette place existe déjà');
@@ -731,10 +869,16 @@
     $('note-semaine').textContent = `Cette semaine = semaine ${sem}${c.jour ? ` (aujourd'hui : jour ${c.jour})` : ''}.`;
     $('btn-semaine').textContent = `Corriger : on est en semaine ${sem === 1 ? 2 : 1}`;
     if (document.activeElement !== $('nip')) $('nip').value = config.nip || E.NIP_DEFAUT;
+    if (document.activeElement !== $('sel-police')) {
+      const choix = config.policePrenoms || E.POLICE_DEFAUT;
+      $('sel-police').innerHTML = Object.entries(E.POLICES_PRENOMS).map(([k, p]) =>
+        `<option value="${k}" ${k === choix ? 'selected' : ''}>${esc(p.nom)}</option>`).join('');
+    }
     const pc = config.portail || {};
     if (document.activeElement !== $('portail-url')) $('portail-url').value = pc.url || E.PORTAIL_URL_DEFAUT;
     if (document.activeElement !== $('portail-cle') && pc.cle) $('portail-cle').value = pc.cle;
   }
+  $('sel-police').onchange = () => ecrire(E.set(E.r('config/policePrenoms'), $('sel-police').value), 'Police changée au TBI');
   $('btn-semaine').onclick = () => {
     const d = new Date(lundiRef() + 'T12:00:00'); d.setDate(d.getDate() + 7);
     ecrire(E.set(E.r('config/lundiRef'), E.isoDate(d)), 'Semaine corrigée');

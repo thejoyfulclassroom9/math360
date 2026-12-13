@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Math 360 · Dojo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Maru+Gothic:wght@500;700;900&family=Yuji+Syuku&family=Yuji+Boku&family=Shojumaru&display=swap" rel="stylesheet">
 <style>
   :root {
     box-sizing: border-box;
@@ -359,7 +359,7 @@
   .bulle .tplace { margin-top: 12px; font-size: 1.5rem; font-weight: 700; color: var(--accent); }
 
   /* Musique */
-  #musique-widget { position: fixed; right: 14px; bottom: 12px; z-index: 30; display: none; align-items: center; gap: 8px;
+  #musique-widget { position: fixed; left: 32px; top: 24px; z-index: 30; display: none; align-items: center; gap: 8px;
     background: var(--panel-bg); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px;
     font-weight: 700; color: var(--text); box-shadow: 0 4px 14px rgba(0,0,0,.12); max-width: 40vw; cursor: pointer; }
   #musique-widget.on { display: flex; }
@@ -400,6 +400,13 @@
     --accent: var(--ink); --castor: var(--ink); --castor-bg: #FBF8F2;
     --titre: "Shippori Mincho B1", "Yu Mincho", Georgia, serif;
     --texte: "Zen Maru Gothic", "Segoe UI", system-ui, sans-serif;
+    --police-prenoms: 'Yuji Syuku', "Shippori Mincho B1", serif; --poids-prenoms: 400;
+  }
+  /* Image du décompte : bords fondus dans le papier */
+  .image-panel img {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+    mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
   }
   body {
     font-family: var(--texte);
@@ -433,24 +440,39 @@
   /* Colonne des présents */
   .side { background: #FBF8F2; }
   .side-head { position: relative; padding-top: 0; border-bottom: 2px solid var(--ink); }
-  .bandeau {
-    height: clamp(70px, 13vh, 130px); margin: 0 -14px 6px; background: url(theme/banniere.jpg) center 35% / cover no-repeat;
-    mix-blend-mode: multiply; position: relative;
-  }
+  /* En-tête : slogan calligraphié (sans image) */
+  .entete-slogan { position: relative; text-align: center; padding: 14px 70px 18px; }
   .slogan {
-    position: absolute; left: 14px; bottom: 6px; font-family: var(--titre); font-weight: 700; color: var(--ink);
-    font-size: clamp(.8rem, 1.1vw, 1.05rem); background: rgba(251,248,242,.78); padding: 2px 8px; border-radius: 6px;
+    display: inline-block; position: relative; font-family: 'Yuji Syuku', var(--titre); color: var(--ink);
+    font-size: clamp(1rem, 1.55vw, 1.7rem); line-height: 1.35; letter-spacing: .03em;
   }
-  .slot { font-family: var(--titre); color: var(--ink-2); }
+  .slogan::after {
+    content: ""; position: absolute; left: 8%; right: 8%; bottom: -12px; height: 12px; opacity: .8;
+    background: var(--ink); -webkit-mask: url(theme/trait.png) center / 100% 100% no-repeat; mask: url(theme/trait.png) center / 100% 100% no-repeat;
+  }
+  .entete-slogan .g { position: absolute; width: 54px; opacity: .85; }
+  .entete-slogan .g1 { left: 10px; top: 12px; transform: rotate(-8deg); }
+  .entete-slogan .g2 { right: 12px; top: 4px; width: 44px; transform: scaleX(-1) rotate(-6deg); }
+  .slot { font-family: var(--titre); color: var(--ink-2); padding-bottom: 6px; }
+
+  /* « Je suis arrivé(e)! » en bas à droite, à la portée des plus petits */
+  .side-pied { padding: 10px 12px 12px; border-top: 2px solid var(--ink); }
   #arrive-btn {
+    width: 100%; margin: 0; padding: 14px 18px 14px 120px; position: relative; min-height: 92px;
     background: var(--ink); color: var(--washi); border-radius: 10px 14px 10px 16px; font-family: var(--titre);
-    display: flex; align-items: center; justify-content: center; gap: 12px; letter-spacing: .03em;
+    font-size: clamp(1.4rem, 2vw, 2.1rem); display: flex; align-items: center; justify-content: center; letter-spacing: .03em;
   }
-  #arrive-btn img { height: 1.6em; filter: invert(1); }
+  #arrive-btn .ic {
+    position: absolute; left: 10px; bottom: 6px; width: 104px; height: 118px; border-radius: 50% 50% 14px 14px;
+    background: #FBF8F2; border: 3px solid var(--ink); display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
+  }
+  #arrive-btn .ic img { height: 108px; }
+  #arrive-btn:not(:disabled):active .ic img { animation: courbette .8s ease-in-out; }
+  @keyframes courbette { 50% { transform: rotate(-6deg) translateY(4px); } }
   .side h3 { font-family: var(--titre); color: var(--ink); }
   #presents .el {
     background: #FFFDF8; color: var(--ink); border: 2px solid var(--ink); border-left-width: calc(var(--fs) * .45);
-    border-radius: calc(var(--fs) * .3); font-family: var(--texte); font-weight: 900;
+    border-radius: calc(var(--fs) * .3); font-family: var(--police-prenoms); font-weight: var(--poids-prenoms);
   }
   #presents .el.n3 { border-left-color: var(--n3); background: var(--n3-bg); }
   #presents .el.n4 { border-left-color: var(--n4); background: var(--n4-bg); }
@@ -483,7 +505,7 @@
   @keyframes salut { 0% { transform: translateY(30px) scale(.8); opacity: 0; } 50% { transform: translateY(-6px) rotate(-3deg); opacity: 1; } 100% { transform: none; } }
   .bulle { background: transparent; padding: 10px 6px; }
   .bulle:before { display: none; }
-  .bulle .qui { font-family: var(--titre); color: var(--ink); font-size: 3rem; display: inline-block; position: relative; padding-bottom: 6px; }
+  .bulle .qui { font-family: var(--police-prenoms); font-weight: var(--poids-prenoms); color: var(--ink); font-size: 3.2rem; display: inline-block; position: relative; padding-bottom: 6px; }
   .bulle .qui::after {               /* coup de pinceau sous le nom */
     content: ""; position: absolute; left: -6%; right: -6%; bottom: -14px; height: 26px;
     background: var(--trait, var(--ink)); -webkit-mask: url(theme/trait.png) center / 100% 100% no-repeat; mask: url(theme/trait.png) center / 100% 100% no-repeat;
@@ -492,7 +514,16 @@
   @keyframes pinceau { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   .bulle .texte { font-family: var(--texte); font-weight: 700; margin-top: 22px; min-height: 1.3em; }
   .bulle .tplace { color: var(--ink); font-family: var(--titre); }
-  .bulle .tplace:not(:empty)::before { content: "🪑 "; }
+  .bulle .tplace:not(:empty)::before { content: ""; display: inline-block; width: 1.6em; height: 1.1em; margin-right: .35em; vertical-align: -0.15em;
+    background: url(theme/ico-coussin.png) center / contain no-repeat; }
+  .castor-card { position: relative; }
+  .bulle .texte { white-space: pre-line; }
+  #castor-lu { display: none; position: absolute; right: 22px; bottom: -34px; align-items: center; gap: 12px;
+    background: var(--ink); color: var(--washi); font-family: var(--titre); font-size: 1.7rem; padding: 14px 30px;
+    border-radius: 10px 14px 10px 16px; box-shadow: 0 0 0 4px #FBF8F2; animation: fondu .4s both; }
+  #castor-lu.on { display: flex; }
+  #castor-lu img { height: 1.5em; background: #FBF8F2; border-radius: 8px; padding: 2px; }
+  .castor-card.perso .bulle .texte { font-size: 1.8rem; }
   .castor-card.n3 { --trait: var(--n3); } .castor-card.n4 { --trait: var(--n4); }
   .castor-card.n5 { --trait: var(--n5); } .castor-card.n6 { --trait: var(--n6); }
 
@@ -544,17 +575,27 @@
   .tirage-card::before { content: ""; position: absolute; width: 520px; height: 520px; left: 50%; top: 50%; margin: -260px 0 0 -260px;
     background: url(theme/enso.png) center / contain no-repeat; opacity: .12; animation: tourne-plat 6s linear infinite; }
   @keyframes tourne-plat { to { transform: rotate(360deg); } }
-  .roulette { background: transparent; font-family: var(--titre); position: relative; }
-  .gagnants span { border: 2px solid var(--ink); border-left-width: 14px; font-family: var(--texte); font-weight: 900; }
+  .roulette { background: transparent; font-family: var(--police-prenoms); font-weight: var(--poids-prenoms); position: relative; }
+  .roulette .vol-grues { display: inline-flex; gap: 26px; align-items: flex-end; }
+  .roulette .vol-grues img { height: 1.1em; animation: plane 1.6s ease-in-out infinite alternate; }
+  .roulette .vol-grues img:nth-child(2) { height: 1.4em; animation-delay: .3s; }
+  .roulette .vol-grues img:nth-child(3) { animation-delay: .6s; }
+  @keyframes plane { from { transform: translateY(6px) rotate(-4deg); } to { transform: translateY(-10px) rotate(4deg); } }
+  .gagnants span { border: 2px solid var(--ink); border-left-width: 14px; font-family: var(--police-prenoms); font-weight: var(--poids-prenoms); }
   .gagnants .n3 { background: var(--n3-bg); color: var(--ink); border-left-color: var(--n3); }
   .gagnants .n4 { background: var(--n4-bg); color: var(--ink); border-left-color: var(--n4); }
   .gagnants .n5 { background: var(--n5-bg); color: var(--ink); border-left-color: var(--n5); }
   .gagnants .n6 { background: var(--n6-bg); color: var(--ink); border-left-color: var(--n6); }
   .tirage-bas { color: var(--ink); font-family: var(--titre); }
-  .tirage-castor { position: absolute; right: 18px; bottom: 10px; height: 170px; animation: saut 1s ease-in-out infinite alternate; }
-  @keyframes saut { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+  .tirage-card { padding: 30px 40px 30px 210px; }
+  .tirage-castor { position: absolute; left: 10px; bottom: 0; height: 230px;
+    -webkit-mask-image: linear-gradient(to left, transparent, #000 14%); mask-image: linear-gradient(to left, transparent, #000 14%);
+    animation: saut 1s ease-in-out infinite alternate; }
+  @keyframes saut { from { transform: scaleX(-1) translateY(0); } to { transform: scaleX(-1) translateY(-16px); } }
 
   #musique-widget { background: var(--ink); color: var(--washi); border: none; }
+  #musique-widget img { height: 1.4em; background: #FBF8F2; border-radius: 50%; padding: 2px; }
+  #musique-widget.attente { display: flex; background: #FBF8F2; color: var(--ink); border: 2px solid var(--ink); }
   #lock-btn { color: var(--ink); }
 
   @media (prefers-reduced-motion: reduce) {
@@ -656,12 +697,8 @@
         <label for="file-castor">Image du castor</label>
         <input type="file" id="file-castor" accept="image/*">
       </div>
-      <div class="field">
-        <label for="file-musique">Musique (MP3, reste sur cet ordi)</label>
-        <input type="file" id="file-musique" accept="audio/*,.mp3" multiple>
-      </div>
+      <button class="btn-sec" id="musique-dossier">🎵 Choisir le dossier de musique</button>
       <span class="status" id="musique-statut"></span>
-      <button class="btn-sec" id="musique-vider">Vider la musique</button>
       <button class="btn-sec" id="eleve-btn">Passer en mode élève</button>
       <a class="btn-sec" href="listes.html" target="_blank" style="text-decoration:none;border-radius:9px;font-weight:600">📋 Listes</a>
     </div>
@@ -683,19 +720,24 @@
 
     <aside class="side" id="side">
       <div class="side-head">
-        <div class="bandeau"><span class="slogan">Des racines pour grandir, des ailes pour s'envoler</span></div>
+        <div class="entete-slogan">
+          <img class="g g1" src="theme/grue-1.png" alt=""><img class="g g2" src="theme/grue-3.png" alt="">
+          <div class="slogan">Des racines pour grandir,<br>des ailes pour s'envoler</div>
+        </div>
         <div class="slot" id="slot-label">—</div>
-        <button id="arrive-btn"><img src="theme/ico-main.png" alt="">Je suis arrivé!</button>
       </div>
       <h3 id="presents-title">Présents (0)</h3>
       <div id="presents"></div>
+      <div class="side-pied">
+        <button id="arrive-btn"><span class="ic"><img src="theme/castor-salut.png" alt=""></span>Je suis arrivé(e)!</button>
+      </div>
     </aside>
   </div>
 </div>
 
 <button id="lock-btn" title="Mode prof">🔒</button>
 <audio id="audio" preload="auto"></audio>
-<div id="musique-widget" title="Jouer / pause"><b>🎵</b><span id="musique-titre"></span></div>
+<div id="musique-widget" title="Jouer / pause"><img src="theme/ico-musique.png" alt=""><span id="musique-titre"></span></div>
 
 <!-- Inscription d'un élève -->
 <div class="overlay" id="ov-arrive">
@@ -714,6 +756,7 @@
       <div class="texte" id="castor-texte"></div>
       <div class="tplace" id="castor-place"></div>
     </div>
+    <button id="castor-lu"><img src="theme/ico-pouce.png" alt="">J'ai lu!</button>
   </div>
 </div>
 
@@ -942,6 +985,7 @@
   let c = null;              // créneau courant
   let nouveau = null;        // dernier élève inscrit (petite animation)
   let connecte = false;
+  let msgEleves = {};        // math360/messagesEleves  { "312": { texte, ts } }
   const debut = Date.now();  // pour ignorer les vieilles commandes au chargement
 
   const lundiRef = () => config.lundiRef || E.LUNDI_REF_DEFAUT;
@@ -996,7 +1040,7 @@
     connecte = !!user;
     document.body.classList.toggle('classe-on', connecte);
     majStatut();
-    if (connecte) { ecouter(); derniereMusique = ''; publierMusique(); }
+    if (connecte) { ecouter(); derniereMusique = ''; publierMusique(); publierBiblio(); }
   });
 
   // ---------- Écoute Firebase ----------
@@ -1004,13 +1048,26 @@
   function ecouter() {
     if (ecoute) return; ecoute = true;
     const err = (e) => majStatut('Accès refusé par Firebase (' + e.code + ')');
-    E.onValue(E.r('config'), (s) => { config = s.val() || {}; tick(); }, err);
+    E.onValue(E.r('config'), (s) => {
+      config = s.val() || {}; appliquerPolice(); tick();
+      if (listeActive.startsWith('p:')) construireFile();
+    }, err);
+    E.onValue(E.r('messagesEleves'), (s) => { msgEleves = s.val() || {}; }, err);
     E.onValue(E.r('places'), (s) => { places = s.val() || {}; rendre(); }, err);
     E.onValue(E.r('listes'), (s) => { listes = s.val() || {}; rendre(); }, err);
     E.onValue(E.query(E.r('presences'), E.orderByKey(), E.startAt(E.ilYaJours(35))),
       (s) => { hist = s.val() || {}; rendre(); }, err);
     E.onValue(E.r('live'), (s) => { const old = live; live = s.val() || {}; appliquerLive(old); }, err);
   }
+
+  // ---------- Police des prénoms (choisie dans le cell) ----------
+  function appliquerPolice() {
+    const p = E.POLICES_PRENOMS[config.policePrenoms] || E.POLICES_PRENOMS[E.POLICE_DEFAUT];
+    document.documentElement.style.setProperty('--police-prenoms', `${p.css}, "Shippori Mincho B1", serif`);
+    document.documentElement.style.setProperty('--poids-prenoms', p.gf ? '400' : '900');
+    document.fonts && document.fonts.ready.then(() => ajuster());
+  }
+  appliquerPolice();
 
   // ---------- Créneau courant (recalculé chaque 20 s) ----------
   function tick() {
@@ -1138,60 +1195,125 @@
     try {
       await E.set(E.r(`presences/${c.date}/P${c.p}/${n}`), Date.now());
     } catch (e) { return montrerCastor('Oups!', "L'inscription n'a pas fonctionné. Avertis M. Stéphane.", ''); }
-    // Message : celui écrit au cell pour le prochain élève, sinon un au hasard
-    let texte = live.prochain;
-    if (texte) { E.remove(E.r('live/prochain')); }
-    else {
+    // Message : celui que M. Stéphane a programmé pour cet élève, sinon un au hasard
+    const perso = msgEleves[n] && msgEleves[n].texte;
+    let texte = perso;
+    if (perso) {
+      E.set(E.r(`messagesLus/${n}_${Date.now()}`), { num: n, texte: perso, programme: msgEleves[n].ts || null, lu: Date.now() }).catch(() => {});
+      E.remove(E.r(`messagesEleves/${n}`)).catch(() => {});
+    } else {
       const banque = (config.messages && config.messages.length) ? config.messages : E.MESSAGES_CASTOR;
       texte = banque[Math.floor(Math.random() * banque.length)];
     }
     nouveau = n; setTimeout(() => { if (nouveau === n) nouveau = null; }, 3000);
-    montrerCastor(`Salut ${E.nom(prenoms, n)}!`, texte, places[n] ? `Ta place : ${places[n]}` : '',
-      { pose: 'salut', niveau: E.niveauDe(n), apres: envolerGrue });
+    montrerCastor(`Salut ${E.nom(prenoms, n)}!`, (perso ? 'Message de M. Stéphane :\n' : '') + texte,
+      places[n] ? `Ta place : ${places[n]}` : '',
+      { pose: perso ? 'rouleau' : 'salut', niveau: E.niveauDe(n), perso: !!perso, attendre: true, apres: envolerGrue });
   }
 
-  // ---------- Musique (MP3 gardés dans le navigateur de cet ordi) ----------
+  // ---------- Musique : un dossier du portable, des listes ----------
+  // Le dossier choisi est mémorisé (IndexedDB). Chaque sous-dossier devient une liste automatique;
+  // les listes faites au cell sont dans Firebase (config/playlists).
   const audio = $('audio');
   audio.volume = 0.6;
-  let pistes = [], iPiste = 0, urlPiste = null;
+  const AUDIO_RE = /\.(mp3|m4a|aac|ogg|oga|wav|flac|opus)$/i;
+  let biblio = [];           // [{ chemin, nom, dossier, fh }]
+  let file = [];             // indices de biblio dans l'ordre de lecture
+  let iPiste = 0, urlPiste = null, listeActive = 'tout', aleatoire = false;
+  let dossier = null, enAttente = false;
+
   const ouvrirDB = () => new Promise((ok, ko) => {
-    const r = indexedDB.open('ema_musique', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('pistes', { keyPath: 'id' });
+    const r = indexedDB.open('ema_musique', 2);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (d.objectStoreNames.contains('pistes')) d.deleteObjectStore('pistes');   // anciens MP3 importés : on libère l'espace
+      if (!d.objectStoreNames.contains('reglages')) d.createObjectStore('reglages');
+    };
     r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
   });
-  async function tx(mode, fn) {
+  async function reglage(cle, valeur) {
     const db = await ouvrirDB();
     return new Promise((ok, ko) => {
-      const t = db.transaction('pistes', mode); const res = fn(t.objectStore('pistes'));
-      t.oncomplete = () => ok(res && res.result); t.onerror = () => ko(t.error);
+      const t = db.transaction('reglages', valeur === undefined ? 'readonly' : 'readwrite');
+      const st = t.objectStore('reglages');
+      const req = valeur === undefined ? st.get(cle) : st.put(valeur, cle);
+      t.oncomplete = () => ok(req.result); t.onerror = () => ko(t.error);
     });
   }
-  async function chargerPistes() {
-    try { pistes = ((await tx('readonly', (st) => st.getAll())) || []).sort((a, b) => a.id - b.id); } catch { pistes = []; }
-    $('musique-statut').textContent = pistes.length ? `${pistes.length} chanson${pistes.length > 1 ? 's' : ''}` : '';
+
+  async function scanner(dir, chemin = '', prof = 0) {
+    const res = [];
+    for await (const [nom, h] of dir.entries()) {
+      if (h.kind === 'file' && AUDIO_RE.test(nom)) {
+        res.push({ chemin: chemin + nom, nom: nom.replace(/\.[^.]+$/, ''), dossier: chemin.split('/')[0] || '', fh: h });
+      } else if (h.kind === 'directory' && prof < 3) res.push(...await scanner(h, `${chemin}${nom}/`, prof + 1));
+    }
+    return res;
+  }
+
+  function statutMusique(t) { $('musique-statut').textContent = t; }
+
+  async function activerDossier(demander) {
+    if (!dossier) return;
+    try {
+      let perm = await dossier.queryPermission({ mode: 'read' });
+      if (perm !== 'granted' && demander) perm = await dossier.requestPermission({ mode: 'read' });
+      enAttente = perm !== 'granted';
+      if (enAttente) { statutMusique('Touche « Activer la musique » pour autoriser le dossier'); publierMusique(); return; }
+      statutMusique('Lecture du dossier…');
+      biblio = (await scanner(dossier)).sort((a, b) => a.chemin.localeCompare(b.chemin, 'fr'));
+      statutMusique(`${dossier.name} : ${biblio.length} chanson${biblio.length > 1 ? 's' : ''}`);
+      construireFile();
+      publierBiblio();
+    } catch (err) { statutMusique('Dossier inaccessible : choisis-le de nouveau'); }
     publierMusique();
   }
-  $('file-musique').addEventListener('change', async (e) => {
-    const fichiers = [...e.target.files]; if (!fichiers.length) return;
-    $('musique-statut').textContent = 'Importation…';
-    const base = Date.now();
+
+  $('musique-dossier').addEventListener('click', async () => {
+    if (!window.showDirectoryPicker) return statutMusique('Ce navigateur ne permet pas de choisir un dossier (prends Edge ou Chrome)');
     try {
-      await tx('readwrite', (st) => fichiers.forEach((f, k) =>
-        st.put({ id: base + k, nom: f.name.replace(/\.[^.]+$/, ''), blob: f })));
-    } catch (err) { $('musique-statut').textContent = 'Espace insuffisant sur cet ordi'; return; }
-    e.target.value = '';
-    chargerPistes();
+      dossier = await window.showDirectoryPicker({ id: 'ema-musique', mode: 'read' });
+      await reglage('dossier', dossier);
+      activerDossier(true);
+    } catch (err) { /* annulé */ }
   });
-  $('musique-vider').addEventListener('click', async () => {
-    audio.pause(); await tx('readwrite', (st) => st.clear()); chargerPistes();
-  });
-  function jouer(i) {
-    if (!pistes.length) return;
-    iPiste = (i + pistes.length) % pistes.length;
-    if (urlPiste) URL.revokeObjectURL(urlPiste);
-    urlPiste = URL.createObjectURL(pistes[iPiste].blob);
-    audio.src = urlPiste;
-    audio.play().catch(() => {});
+
+  (async () => {
+    try { dossier = await reglage('dossier'); } catch {}
+    if (dossier) activerDossier(false);
+  })();
+
+  // Listes : 'tout', 'd:<sous-dossier>', 'p:<id d'une liste du cell>'
+  function indicesDe(id) {
+    if (id.startsWith('d:')) { const d = id.slice(2); return biblio.flatMap((b, k) => b.dossier === d ? [k] : []); }
+    if (id.startsWith('p:')) {
+      const pl = (config.playlists || {})[id.slice(2)];
+      const pos = new Map(biblio.map((b, k) => [b.chemin, k]));
+      return ((pl && pl.pistes) || []).map((c) => pos.get(c)).filter((k) => k !== undefined);
+    }
+    return biblio.map((_, k) => k);
+  }
+  function construireFile() {
+    const courante = file[iPiste];
+    let f = indicesDe(listeActive);
+    if (!f.length && listeActive !== 'tout') { listeActive = 'tout'; f = indicesDe('tout'); }
+    if (aleatoire) f = E.tirer(f, f.length);
+    file = f;
+    const j = file.indexOf(courante);
+    iPiste = j >= 0 ? j : 0;
+    publierMusique();
+  }
+
+  async function jouer(i) {
+    if (!file.length) return;
+    iPiste = (i + file.length) % file.length;
+    try {
+      const f = await biblio[file[iPiste]].fh.getFile();
+      if (urlPiste) URL.revokeObjectURL(urlPiste);
+      urlPiste = URL.createObjectURL(f);
+      audio.src = urlPiste;
+      audio.play().catch(() => {});
+    } catch (err) { enAttente = true; publierMusique(); }
   }
   function commandeMusique(m) {
     if (m.action === 'play') audio.src ? audio.play().catch(() => {}) : jouer(iPiste);
@@ -1200,22 +1322,37 @@
     if (m.action === 'prev') jouer(iPiste - 1);
     if (m.action === 'piste') jouer(Number(m.i) || 0);
     if (m.action === 'vol') audio.volume = Math.max(0, Math.min(1, Number(m.vol)));
+    if (m.action === 'liste') { listeActive = m.id || 'tout'; construireFile(); if (!audio.paused) jouer(0); else { audio.removeAttribute('src'); iPiste = 0; publierMusique(); } }
+    if (m.action === 'aleatoire') { aleatoire = !!m.on; construireFile(); }
   }
   audio.addEventListener('ended', () => jouer(iPiste + 1));
   ['play', 'pause', 'volumechange'].forEach((ev) => audio.addEventListener(ev, publierMusique));
-  $('musique-widget').addEventListener('click', () => audio.paused ? (audio.src ? audio.play() : jouer(iPiste)) : audio.pause());
+  $('musique-widget').addEventListener('click', () => {
+    if (enAttente) return activerDossier(true);
+    audio.paused ? (audio.getAttribute('src') ? audio.play() : jouer(iPiste)) : audio.pause();
+  });
+
+  // Bibliothèque complète (chemins) : publiée seulement quand le dossier est relu
+  function publierBiblio() {
+    if (!connecte) return;
+    E.set(E.r('live/musiqueBiblio'), { dossier: dossier ? dossier.name : '', chemins: biblio.map((b) => b.chemin), ts: Date.now() }).catch(() => {});
+  }
   let derniereMusique = '';
   function publierMusique() {
-    const joue = !audio.paused && !!audio.src;
-    const titre = pistes[iPiste] && audio.src ? pistes[iPiste].nom : '';
-    $('musique-widget').classList.toggle('on', joue);
-    $('musique-titre').textContent = titre;
+    const joue = !audio.paused && !!audio.getAttribute('src');
+    const piste = biblio[file[iPiste]];
+    const titre = piste && audio.getAttribute('src') ? piste.nom : '';
+    const w = $('musique-widget');
+    w.classList.toggle('on', joue || enAttente);
+    w.classList.toggle('attente', enAttente);
+    $('musique-titre').textContent = enAttente ? 'Activer la musique' : titre;
     if (!connecte) return;
-    const etat = { liste: pistes.map((p) => p.nom), i: iPiste, joue, vol: Math.round(audio.volume * 100) / 100, titre };
+    const dossiers = [...new Set(biblio.map((b) => b.dossier).filter(Boolean))];
+    const etat = { liste: file.map((k) => biblio[k].nom), i: iPiste, joue, vol: Math.round(audio.volume * 100) / 100, titre,
+      listeActive, aleatoire, dossiers, attente: enAttente, total: biblio.length };
     const cle = JSON.stringify(etat);
     if (cle !== derniereMusique) { derniereMusique = cle; E.set(E.r('live/musiqueEtat'), etat).catch(() => {}); }
   }
-  chargerPistes();
 
   // ---------- Grands moments : défi, pause, collation, fin ----------
   const SCENES = {
@@ -1280,7 +1417,7 @@
     };
     const suivant = () => {
       if (i >= t.gagnants.length) {
-        roul.textContent = '🎉';
+        roul.innerHTML = '<span class="vol-grues"><img src="theme/grue-1.png" alt=""><img src="theme/grue-2.png" alt=""><img src="theme/grue-3.png" alt=""></span>';
         bas.innerHTML = `Bravo! +1 billet pour ${t.gagnants.length > 1 ? 'chaque gagnant' : 'le gagnant'} <img src="theme/ico-billet.png" alt="" style="height:1.4em;vertical-align:middle">`;
         tirageEnCours = setTimeout(() => ov.classList.remove('open'), 9000);
         return;
@@ -1299,22 +1436,41 @@
   // ---------- Castor ----------
   let castorTimer = null;
   let ecriture = null;
+  let castorApres = null;
+  let castorAttend = false;
+  function fermerCastor() {
+    castorAttend = false;
+    clearTimeout(castorTimer); clearInterval(ecriture);
+    $('ov-castor').classList.remove('open'); $('castor-lu').classList.remove('on');
+    const f = castorApres; castorApres = null; if (f) f();
+  }
+  // opts.attendre : le message reste jusqu'à ce que l'élève touche « J'ai lu! »
   function montrerCastor(qui, texte, place, opts = {}) {
+    if (castorApres) { const f = castorApres; castorApres = null; f(); }
     const carte = document.querySelector('.castor-card');
-    carte.className = 'castor-card' + (opts.niveau ? ' n' + opts.niveau : '');
+    carte.className = 'castor-card' + (opts.niveau ? ' n' + opts.niveau : '') + (opts.perso ? ' perso' : '');
     afficherAvatar(opts.pose || 'salut');
     $('castor-qui').textContent = qui;
     $('castor-place').textContent = place || '';
+    $('castor-lu').classList.remove('on');
+    castorApres = opts.apres || null;
+    castorAttend = !!opts.attendre;
     // le texte s'écrit lettre par lettre
     clearInterval(ecriture);
     const t = texte || ''; let k = 0; $('castor-texte').textContent = '';
-    ecriture = setInterval(() => { $('castor-texte').textContent = t.slice(0, ++k); if (k >= t.length) clearInterval(ecriture); }, 28);
+    const montrerBouton = () => { if (opts.attendre) $('castor-lu').classList.add('on'); };
+    ecriture = setInterval(() => {
+      $('castor-texte').textContent = t.slice(0, ++k);
+      if (k >= t.length) { clearInterval(ecriture); setTimeout(montrerBouton, 600); }
+    }, 28);
     const ov = $('ov-castor');
     ov.classList.remove('open'); void ov.offsetWidth; ov.classList.add('open');   // relance l'animation
     clearTimeout(castorTimer);
-    const duree = Math.max(opts.duree || 4000, 2200 + t.length * 30);
-    castorTimer = setTimeout(() => { ov.classList.remove('open'); if (opts.apres) opts.apres(); }, duree);
+    // Sans « J'ai lu! », fermeture auto; avec, filet de sécurité de 3 min si personne ne touche
+    const duree = opts.attendre ? 180000 : Math.max(opts.duree || 4000, 2200 + t.length * 30);
+    castorTimer = setTimeout(fermerCastor, duree);
   }
+  $('castor-lu').addEventListener('click', (e) => { e.stopPropagation(); fermerCastor(); });
 
   // Une grue en origami s'envole de la fenêtre vers la colonne des présents
   function envolerGrue() {
@@ -1333,7 +1489,11 @@
     };
     requestAnimationFrame(pas);
   }
-  $('ov-castor').addEventListener('click', () => $('ov-castor').classList.remove('open'));
+  // Toucher ailleurs ne ferme que les messages sans « J'ai lu! »
+  $('ov-castor').addEventListener('click', (e) => {
+    if (e.target.closest('#castor-lu')) return;
+    if (!castorAttend) fermerCastor();
+  });
 
   // ---------- Mode élève / prof ----------
   $('eleve-btn').addEventListener('click', () => {

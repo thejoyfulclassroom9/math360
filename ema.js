@@ -167,10 +167,20 @@ export const nom = (prenoms, num) => prenoms[num] || `#${num}`;
 export const LUNDI_REF_DEFAUT = "2026-08-31";
 
 export const PLACES_DEFAUT = [
+  ...Array.from({ length: 11 }, (_, i) => `Pupitre ${i + 1}`),
+  "Table haute double", "Table haute 1", "Table haute 2", "Table en U", "Table en L",
   "Bistro", "Table basse 1", "Table basse 2", "Table basse 3",
-  "Pupitre 1", "Pupitre 2", "Pupitre 3", "Pupitre 4",
   "Table A", "Table B", "Table C"
 ];
+
+// Polices proposées pour les prénoms au TBI (Google Fonts, accents inclus)
+export const POLICES_PRENOMS = {
+  yuji: { nom: "Yuji Syuku (pinceau)", css: "'Yuji Syuku', serif", gf: "Yuji+Syuku" },
+  shojumaru: { nom: "Shojumaru (style japonais)", css: "'Shojumaru', serif", gf: "Shojumaru" },
+  boku: { nom: "Yuji Boku (pinceau épais)", css: "'Yuji Boku', serif", gf: "Yuji+Boku" },
+  maru: { nom: "Zen Maru Gothic (actuelle)", css: "'Zen Maru Gothic', sans-serif", gf: null }
+};
+export const POLICE_DEFAUT = "yuji";
 
 export const MESSAGES_CASTOR = [
   "Bonne journée!", "Content de te voir!", "Prêt pour un défi?",
