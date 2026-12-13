@@ -42,6 +42,10 @@
   .rangee .min { width: 74px; flex: 0 0 auto; padding: 10px; }
   .rangee button { flex: 1; white-space: nowrap; }
 
+  .musique { display: none; gap: 6px; margin-top: 8px; align-items: center; }
+  .musique.on { display: flex; }
+  .musique button { padding: 9px 12px; flex: 0 0 auto; }
+  .musique .titre-m { flex: 1; min-width: 0; font-size: .85rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
   main { padding: 12px; }
   .vue { display: none; } .vue.on { display: block; }
   h2 { font-size: 1rem; margin: 18px 4px 8px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
@@ -91,6 +95,9 @@
   .comps button { text-align: left; padding: 10px 10px; font-size: .88rem; line-height: 1.2; border-radius: 10px; }
   .comps .cd { background: #E7F4EC; color: #2F6B47; }
   .comps .ci { background: #FBEBEE; color: #A33A50; }
+  .gr-niv { font-size: .78rem; font-weight: 800; padding: 6px 14px; background: var(--bg); color: var(--muted); border-bottom: 1px solid var(--border); }
+  .gr-niv.g3 { background: #FBE7A1; color: #6B5310; } .gr-niv.g4 { background: #CDEBC5; color: #24572A; }
+  .gr-niv.g5 { background: #C9E0FA; color: #1D4A7A; } .gr-niv.g6 { background: #F8C6C6; color: #7A2525; }
   .titre-comp { font-size: .85rem; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
   .b-d { background: #E7F4EC; color: #2F6B47; } .b-i { background: #FBEBEE; color: #A33A50; }
   .toast button { margin-left: 10px; padding: 6px 10px; background: var(--accent); color: #fff; }
@@ -130,6 +137,14 @@
       <input class="min" id="duree" type="number" min="1" value="30" aria-label="Durée en minutes">
       <button class="plein" id="btn-start">▶ Go</button>
       <button class="sec" id="btn-reset">↺</button>
+    </div>
+    <div class="musique" id="musique">
+      <button class="sec" data-m="prev" aria-label="Précédente">⏮</button>
+      <button class="plein" data-m="toggle" id="m-toggle" aria-label="Jouer ou pause">▶</button>
+      <button class="sec" data-m="next" aria-label="Suivante">⏭</button>
+      <div class="titre-m" id="m-titre">🎵</div>
+      <button class="sec" data-m="moins" aria-label="Moins fort">🔉</button>
+      <button class="sec" data-m="plus" aria-label="Plus fort">🔊</button>
     </div>
   </header>
 
@@ -348,10 +363,36 @@
   };
   $('btn-reset').onclick = () => ecrire(commande('reset'), 'Minuteur réinitialisé');
 
+  // ---------- Musique (les MP3 sont sur le portable du TBI) ----------
+  $('musique').onclick = (e) => {
+    const a = e.target.closest('[data-m]'); if (!a) return;
+    const m = live.musiqueEtat || {};
+    let action = a.dataset.m, extra = {};
+    if (action === 'toggle') action = m.joue ? 'pause' : 'play';
+    if (action === 'plus' || action === 'moins') { extra.vol = Math.max(0, Math.min(1, (m.vol ?? 0.6) + (action === 'plus' ? 0.1 : -0.1))); action = 'vol'; }
+    ecrire(E.set(E.r('live/musique'), { action, ...extra, ts: Date.now() }));
+  };
+  $('m-titre').onclick = () => {
+    const m = live.musiqueEtat || {}, liste = m.liste || [];
+    sheet(`<h3>🎵 Musique du TBI</h3><div class="carte">${liste.map((t, i) =>
+      `<div class="item tap" data-piste="${i}"><div class="qui" style="font-weight:${i === m.i ? 800 : 500}">${i === m.i && m.joue ? '▶ ' : ''}${esc(t)}</div></div>`).join('')}</div>
+      <div class="pile" style="margin-top:10px"><button class="sec" id="sh-fermer">Fermer</button></div>`);
+    document.querySelectorAll('[data-piste]').forEach((el) => el.onclick = () => {
+      ecrire(E.set(E.r('live/musique'), { action: 'piste', i: Number(el.dataset.piste), ts: Date.now() })); fermerSheet();
+    });
+    $('sh-fermer').onclick = fermerSheet;
+  };
+  function vueMusique() {
+    const m = live.musiqueEtat || {};
+    $('musique').classList.toggle('on', (m.liste || []).length > 0);
+    $('m-toggle').textContent = m.joue ? '⏸' : '▶';
+    $('m-titre').textContent = m.titre ? `🎵 ${m.titre}` : `🎵 ${(m.liste || []).length} chansons`;
+  }
+
   // ---------- Rendu général ----------
   function tout() {
     c = E.creneau(lundiRef(), live.forcage);
-    entete(); vuePresences(); vueDefi(); vueCastor(); vuePlaces(); vueReglages();
+    entete(); vueMusique(); vuePresences(); vueDefi(); vueCastor(); vuePlaces(); vueReglages();
   }
 
   function entete() {
@@ -377,6 +418,16 @@
     return (d ? `<span class="badge b-d">👍 ${d}</span>` : '') + (i ? `<span class="badge b-i">⚠️ ${i}</span>` : '');
   }
 
+  const NOMS_NIV = { 3: '3e année', 4: '4e année', 5: '5e année', 6: '6e année' };
+  // Regroupe une liste de # par niveau (3e à 6e), en ordre alphabétique dans chaque niveau
+  function parNiveau(nums, ligne) {
+    const tri = (a, b) => E.nom(prenoms, a).localeCompare(E.nom(prenoms, b), 'fr');
+    return [3, 4, 5, 6].map((nv) => {
+      const g = nums.filter((n) => E.niveauDe(n) === nv).sort(tri);
+      return g.length ? `<div class="gr-niv g${nv}">${NOMS_NIV[nv]} (${g.length})</div>${g.map(ligne).join('')}` : '';
+    }).join('');
+  }
+
   function vuePresences() {
     const pres = presentsNow(), abs = absentsNow();
     const att = E.attendus(c, hist, listes, lundiRef());
@@ -384,22 +435,22 @@
     const nums = Object.keys(pres).sort((a, b) => pres[a] - pres[b]);
 
     $('t-presents').textContent = `Présents (${nums.length})`;
-    $('l-presents').innerHTML = nums.length ? nums.map((n) => `
+    $('l-presents').innerHTML = nums.length ? parNiveau(nums, (n) => `
       <div class="item tap" data-pres="${n}">
         <div class="qui"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
         ${att.nums.length && !setAtt.has(n) ? '<span class="badge b-new">nouveau</span>' : ''}
         ${compteComps(n)}
         ${places[n] ? `<span class="badge b-place">${esc(places[n])}</span>` : ''}
         <span class="heure">${heure(pres[n])}</span>
-      </div>`).join('') : `<div class="vide">${c.p ? 'Personne encore.' : 'Hors période : choisis une période en haut.'}</div>`;
+      </div>`) : `<div class="vide">${c.p ? 'Personne encore.' : 'Hors période : choisis une période en haut.'}</div>`;
 
     const manquants = att.nums.filter((n) => !pres[n]);
     $('t-attendus').textContent = `Attendus, pas arrivés (${manquants.length})`;
-    $('l-attendus').innerHTML = manquants.length ? manquants.map((n) => `
+    $('l-attendus').innerHTML = manquants.length ? parNiveau(manquants, (n) => `
       <div class="item tap" data-att="${n}">
         <div class="qui"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
         ${abs[n] ? '<span class="badge b-abs">absent</span>' : ''}
-      </div>`).join('') : `<div class="vide">${att.nums.length ? 'Tout le monde est là! 🎉' : 'Aucune liste attendue pour ce bloc.'}</div>`;
+      </div>`) : `<div class="vide">${att.nums.length ? 'Tout le monde est là! 🎉' : 'Aucune liste attendue pour ce bloc.'}</div>`;
 
     $('source-attendus').textContent = att.source === 'officielle' ? 'Selon la liste officielle de ce bloc.'
       : att.source === 'aucune' ? "1re fois pour ce bloc : la liste se construit avec les inscriptions d'aujourd'hui."

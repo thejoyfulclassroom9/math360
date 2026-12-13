@@ -356,6 +356,13 @@
   .bulle .texte { font-size: 2rem; font-weight: 600; margin-top: 6px; line-height: 1.25; }
   .bulle .tplace { margin-top: 12px; font-size: 1.5rem; font-weight: 700; color: var(--accent); }
 
+  /* Musique */
+  #musique-widget { position: fixed; right: 14px; bottom: 12px; z-index: 30; display: none; align-items: center; gap: 8px;
+    background: var(--panel-bg); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px;
+    font-weight: 700; color: var(--text); box-shadow: 0 4px 14px rgba(0,0,0,.12); max-width: 40vw; cursor: pointer; }
+  #musique-widget.on { display: flex; }
+  #musique-widget span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   /* Tirage */
   .tirage-card { background: #1B2A4A; color: #fff; border-radius: 28px; padding: 30px 36px; width: min(1100px, 94vw);
     text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); border: 6px solid #FFD23F; }
@@ -468,6 +475,12 @@
         <label for="file-castor">Image du castor</label>
         <input type="file" id="file-castor" accept="image/*">
       </div>
+      <div class="field">
+        <label for="file-musique">Musique (MP3, reste sur cet ordi)</label>
+        <input type="file" id="file-musique" accept="audio/*,.mp3" multiple>
+      </div>
+      <span class="status" id="musique-statut"></span>
+      <button class="btn-sec" id="musique-vider">Vider la musique</button>
       <button class="btn-sec" id="eleve-btn">Passer en mode élève</button>
       <a class="btn-sec" href="listes.html" target="_blank" style="text-decoration:none;border-radius:9px;font-weight:600">📋 Listes</a>
     </div>
@@ -499,6 +512,8 @@
 </div>
 
 <button id="lock-btn" title="Mode prof">🔒</button>
+<audio id="audio" preload="auto"></audio>
+<div id="musique-widget" title="Jouer / pause"><b>🎵</b><span id="musique-titre"></span></div>
 
 <!-- Inscription d'un élève -->
 <div class="overlay" id="ov-arrive">
@@ -788,7 +803,7 @@
     connecte = !!user;
     document.body.classList.toggle('classe-on', connecte);
     majStatut();
-    if (connecte) ecouter();
+    if (connecte) { ecouter(); derniereMusique = ''; publierMusique(); }
   });
 
   // ---------- Écoute Firebase ----------
@@ -828,6 +843,10 @@
         t.value = cmd.min; t.dispatchEvent(new Event('change'));
       }
     }
+
+    // Musique
+    const mc = live.musique;
+    if (mc && mc.ts > debut && (!old.musique || old.musique.ts !== mc.ts)) commandeMusique(mc);
 
     // Tirage du défi
     const t = live.tirage;
@@ -934,6 +953,73 @@
     }
     montrerCastor(`Salut ${E.nom(prenoms, n)}!`, texte, places[n] ? `Ta place : ${places[n]}` : '');
   }
+
+  // ---------- Musique (MP3 gardés dans le navigateur de cet ordi) ----------
+  const audio = $('audio');
+  audio.volume = 0.6;
+  let pistes = [], iPiste = 0, urlPiste = null;
+  const ouvrirDB = () => new Promise((ok, ko) => {
+    const r = indexedDB.open('ema_musique', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pistes', { keyPath: 'id' });
+    r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+  });
+  async function tx(mode, fn) {
+    const db = await ouvrirDB();
+    return new Promise((ok, ko) => {
+      const t = db.transaction('pistes', mode); const res = fn(t.objectStore('pistes'));
+      t.oncomplete = () => ok(res && res.result); t.onerror = () => ko(t.error);
+    });
+  }
+  async function chargerPistes() {
+    try { pistes = ((await tx('readonly', (st) => st.getAll())) || []).sort((a, b) => a.id - b.id); } catch { pistes = []; }
+    $('musique-statut').textContent = pistes.length ? `${pistes.length} chanson${pistes.length > 1 ? 's' : ''}` : '';
+    publierMusique();
+  }
+  $('file-musique').addEventListener('change', async (e) => {
+    const fichiers = [...e.target.files]; if (!fichiers.length) return;
+    $('musique-statut').textContent = 'Importation…';
+    const base = Date.now();
+    try {
+      await tx('readwrite', (st) => fichiers.forEach((f, k) =>
+        st.put({ id: base + k, nom: f.name.replace(/\.[^.]+$/, ''), blob: f })));
+    } catch (err) { $('musique-statut').textContent = 'Espace insuffisant sur cet ordi'; return; }
+    e.target.value = '';
+    chargerPistes();
+  });
+  $('musique-vider').addEventListener('click', async () => {
+    audio.pause(); await tx('readwrite', (st) => st.clear()); chargerPistes();
+  });
+  function jouer(i) {
+    if (!pistes.length) return;
+    iPiste = (i + pistes.length) % pistes.length;
+    if (urlPiste) URL.revokeObjectURL(urlPiste);
+    urlPiste = URL.createObjectURL(pistes[iPiste].blob);
+    audio.src = urlPiste;
+    audio.play().catch(() => {});
+  }
+  function commandeMusique(m) {
+    if (m.action === 'play') audio.src ? audio.play().catch(() => {}) : jouer(iPiste);
+    if (m.action === 'pause') audio.pause();
+    if (m.action === 'next') jouer(iPiste + 1);
+    if (m.action === 'prev') jouer(iPiste - 1);
+    if (m.action === 'piste') jouer(Number(m.i) || 0);
+    if (m.action === 'vol') audio.volume = Math.max(0, Math.min(1, Number(m.vol)));
+  }
+  audio.addEventListener('ended', () => jouer(iPiste + 1));
+  ['play', 'pause', 'volumechange'].forEach((ev) => audio.addEventListener(ev, publierMusique));
+  $('musique-widget').addEventListener('click', () => audio.paused ? (audio.src ? audio.play() : jouer(iPiste)) : audio.pause());
+  let derniereMusique = '';
+  function publierMusique() {
+    const joue = !audio.paused && !!audio.src;
+    const titre = pistes[iPiste] && audio.src ? pistes[iPiste].nom : '';
+    $('musique-widget').classList.toggle('on', joue);
+    $('musique-titre').textContent = titre;
+    if (!connecte) return;
+    const etat = { liste: pistes.map((p) => p.nom), i: iPiste, joue, vol: Math.round(audio.volume * 100) / 100, titre };
+    const cle = JSON.stringify(etat);
+    if (cle !== derniereMusique) { derniereMusique = cle; E.set(E.r('live/musiqueEtat'), etat).catch(() => {}); }
+  }
+  chargerPistes();
 
   // ---------- Tirage animé ----------
   let tirageEnCours = null;
