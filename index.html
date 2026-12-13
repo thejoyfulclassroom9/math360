@@ -293,8 +293,11 @@
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     padding: 8px 8px; border-bottom: 1px solid var(--border); font-size: 1.15rem; font-weight: 600;
   }
+  #presents li { border-radius: 12px; margin-bottom: 6px; border-bottom: none; padding: 8px 12px; }
+  #presents li.n3 { background: #FBE7A1; color: #6B5310; } #presents li.n4 { background: #CDEBC5; color: #24572A; }
+  #presents li.n5 { background: #C9E0FA; color: #1D4A7A; } #presents li.n6 { background: #F8C6C6; color: #7A2525; }
   #presents .place {
-    font-size: 0.8rem; font-weight: 700; background: var(--castor-bg); color: var(--castor);
+    font-size: 0.8rem; font-weight: 700; background: rgba(255,255,255,.7); color: var(--castor);
     padding: 3px 8px; border-radius: 999px; white-space: nowrap;
   }
 
@@ -824,7 +827,7 @@
     const nums = Object.keys(pres).sort((a, b) => pres[a] - pres[b]);
     $('presents-title').textContent = `Présents (${nums.length})`;
     $('presents').innerHTML = nums.map((n) =>
-      `<li><span>${esc(E.nom(prenoms, n))}</span>${places[n] ? `<span class="place">${esc(places[n])}</span>` : ''}</li>`
+      `<li class="n${E.niveauDe(n)}"><span>${esc(E.nom(prenoms, n))}</span>${places[n] ? `<span class="place">${esc(places[n])}</span>` : ''}</li>`
     ).join('');
   }
 

@@ -48,6 +48,8 @@
   .carte { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
   .item { display: flex; align-items: center; gap: 10px; padding: 14px; border-bottom: 1px solid var(--border); }
   .item:last-child { border-bottom: none; }
+  .nv { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .nv3 { background: #E9C23F; } .nv4 { background: #6BBF5E; } .nv5 { background: #5B9BE0; } .nv6 { background: #E06A6A; }
   .item .qui { flex: 1; font-weight: 700; font-size: 1.05rem; }
   .item .num { color: var(--muted); font-weight: 600; font-size: 0.85rem; margin-left: 4px; }
   .badge { font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
@@ -329,7 +331,7 @@
     $('t-presents').textContent = `Présents (${nums.length})`;
     $('l-presents').innerHTML = nums.length ? nums.map((n) => `
       <div class="item tap" data-pres="${n}">
-        <div class="qui">${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
+        <div class="qui"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
         ${att.nums.length && !setAtt.has(n) ? '<span class="badge b-new">nouveau</span>' : ''}
         ${places[n] ? `<span class="badge b-place">${esc(places[n])}</span>` : ''}
         <span class="heure">${heure(pres[n])}</span>
@@ -339,7 +341,7 @@
     $('t-attendus').textContent = `Attendus, pas arrivés (${manquants.length})`;
     $('l-attendus').innerHTML = manquants.length ? manquants.map((n) => `
       <div class="item tap" data-att="${n}">
-        <div class="qui">${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
+        <div class="qui"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
         ${abs[n] ? '<span class="badge b-abs">absent</span>' : ''}
       </div>`).join('') : `<div class="vide">${att.nums.length ? 'Tout le monde est là! 🎉' : 'Aucune liste attendue pour ce bloc.'}</div>`;
 
@@ -455,7 +457,7 @@
       .filter((n) => !filtreNiv || E.niveauDe(n) === filtreNiv)
       .filter((n) => !q || n.includes(q) || (prenoms[n] || '').toLowerCase().includes(q));
     $('l-places').innerHTML = nums.length ? nums.map((n) => `
-      <div class="item"><div class="qui">${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
+      <div class="item"><div class="qui"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
       <select data-place="${n}">${optionsPlaces(n)}</select></div>`).join('')
       : '<div class="vide">Importe tes prénoms dans Réglages pour voir tes élèves ici.</div>';
     document.querySelectorAll('[data-place]').forEach((s) => s.onchange = () => majPlace(s.dataset.place, s.value));
