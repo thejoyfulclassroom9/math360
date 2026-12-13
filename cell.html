@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3E7C86">
+<title>Math 360 · Télécommande</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #F5F6F5; --panel: #FFFFFF; --text: #2E3538; --muted: #6B7678; --border: #DDE3E3;
+    --accent: #3E7C86; --accent-bg: #E7F2F3; --ok: #4F8C68; --ok-bg: #E7F4EC;
+    --warn: #B4672E; --warn-bg: #FBEEE3; --danger: #B83F57; --castor: #8A5A3B; --castor-bg: #F6EDE4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1E2224; --panel: #262B2D; --text: #E5E9EA; --muted: #9AA3A5; --border: #3A4143;
+      --accent: #7FC4CF; --accent-bg: #24393C; --ok: #8FCBA4; --ok-bg: #24382C; --warn: #E8A874; --warn-bg: #3E2F22;
+      --danger: #F08CA0; --castor: #E0B48F; --castor-bg: #3A2D23; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { border: none; border-radius: 12px; padding: 12px 14px; font-weight: 700; cursor: pointer; background: var(--accent-bg); color: var(--accent); }
+  button.plein { background: var(--accent); color: #fff; }
+  button.sec { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
+  button.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  input, select, textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); }
+  textarea { min-height: 70px; resize: vertical; }
+
+  header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px; }
+  .h1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .titre { font-weight: 800; font-size: 1.05rem; }
+  .creneau { font-size: 0.9rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .seg { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 3px; }
+  .seg button { background: transparent; color: var(--muted); padding: 8px 12px; border-radius: 9px; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .rangee { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .rangee select { width: auto; flex: 0 0 auto; padding: 10px; }
+  .rangee .min { width: 74px; flex: 0 0 auto; padding: 10px; }
+  .rangee button { flex: 1; white-space: nowrap; }
+
+  main { padding: 12px; }
+  .vue { display: none; } .vue.on { display: block; }
+  h2 { font-size: 1rem; margin: 18px 4px 8px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .carte { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 14px; border-bottom: 1px solid var(--border); }
+  .item:last-child { border-bottom: none; }
+  .item .qui { flex: 1; font-weight: 700; font-size: 1.05rem; }
+  .item .num { color: var(--muted); font-weight: 600; font-size: 0.85rem; margin-left: 4px; }
+  .badge { font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .b-place { background: var(--castor-bg); color: var(--castor); }
+  .b-new { background: var(--warn-bg); color: var(--warn); }
+  .b-abs { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .heure { color: var(--muted); font-size: 0.8rem; }
+  .vide { padding: 14px; color: var(--muted); }
+  .note { font-size: 0.85rem; color: var(--muted); margin: 6px 4px; }
+  .pile { display: flex; flex-direction: column; gap: 8px; }
+  .ligne { display: flex; gap: 8px; } .ligne > * { flex: 1; } .ligne > button { flex: 0 0 auto; }
+  .tap { cursor: pointer; } .tap:active { background: var(--accent-bg); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .chips button { padding: 8px 14px; background: var(--panel); border: 1px solid var(--border); color: var(--text); }
+  .chips button.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .item select { width: auto; max-width: 52%; padding: 8px; }
+
+  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; background: var(--panel);
+    border-top: 1px solid var(--border); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  nav button { flex: 1; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.78rem; padding: 8px 2px; }
+  nav button span { font-size: 1.35rem; }
+  nav button.on { color: var(--accent); background: var(--accent-bg); }
+
+  .sheet-fond { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; display: none; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--panel); border-radius: 20px 20px 0 0;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(110%); transition: transform .2s ease, visibility .2s; visibility: hidden; }
+  .sheet.on { transform: translateY(0); visibility: visible; } .sheet-fond.on { display: block; }
+  .sheet h3 { margin: 0 0 12px; font-size: 1.25rem; }
+
+  .accueil { max-width: 420px; margin: 18vh auto 0; text-align: center; padding: 20px; }
+  .accueil .gros { font-size: 64px; }
+  .accueil button { width: 100%; margin-top: 16px; font-size: 1.1rem; padding: 16px; }
+  .erreur { color: var(--danger); font-weight: 600; margin-top: 12px; }
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--text); color: var(--bg);
+    padding: 10px 16px; border-radius: 999px; font-weight: 600; z-index: 30; display: none; max-width: 90vw; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- Écran de connexion -->
+<div class="accueil" id="accueil">
+  <div class="gros">🦫</div>
+  <h1>Math 360 · Télécommande</h1>
+  <p class="note">Accès réservé à M. Stéphane.</p>
+  <button class="plein" id="btn-login">Se connecter avec Google</button>
+  <div class="erreur" id="login-err"></div>
+</div>
+
+<div id="appli" hidden>
+  <header>
+    <div class="h1">
+      <div>
+        <div class="titre">Math 360</div>
+        <div class="creneau" id="creneau">—</div>
+      </div>
+      <div class="seg" id="seg-mode">
+        <button data-mode="prof">Prof</button><button data-mode="eleve">Élève</button>
+      </div>
+    </div>
+    <div class="rangee">
+      <select id="sel-p" aria-label="Période"></select>
+      <input class="min" id="duree" type="number" min="1" value="30" aria-label="Durée en minutes">
+      <button class="plein" id="btn-start">▶ Go</button>
+      <button class="sec" id="btn-reset">↺</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- PRÉSENCES -->
+    <section class="vue on" id="v-presences">
+      <h2><span id="t-presents">Présents (0)</span></h2>
+      <div class="carte" id="l-presents"></div>
+
+      <h2><span id="t-attendus">Attendus, pas arrivés (0)</span></h2>
+      <div class="carte" id="l-attendus"></div>
+      <div class="note" id="source-attendus"></div>
+
+      <h2>Ajouter un élève</h2>
+      <div class="ligne">
+        <input id="ajout-num" inputmode="numeric" maxlength="3" placeholder="# de l'élève (ex. 412)">
+        <button class="plein" id="btn-ajout">Ajouter</button>
+      </div>
+
+      <h2>Liste officielle</h2>
+      <button class="sec" id="btn-officielle" style="width:100%">✓ Confirmer les présents comme liste officielle</button>
+      <div class="note" id="note-officielle"></div>
+    </section>
+
+    <!-- CASTOR -->
+    <section class="vue" id="v-castor">
+      <h2>Message pour le prochain élève qui s'inscrit</h2>
+      <div class="pile">
+        <textarea id="txt-prochain" placeholder="Ex. : Bravo pour ton travail d'hier!"></textarea>
+        <button class="plein" id="btn-prochain">Programmer</button>
+        <div class="note" id="note-prochain"></div>
+      </div>
+
+      <h2>Afficher maintenant au tableau</h2>
+      <div class="pile">
+        <textarea id="txt-direct" placeholder="Ex. : Super travail d'équipe, tout le monde!"></textarea>
+        <select id="sel-pour"></select>
+        <button class="plein" id="btn-direct">Afficher</button>
+      </div>
+
+      <h2><span>Banque de messages aléatoires</span></h2>
+      <div class="ligne">
+        <input id="nouveau-msg" placeholder="Nouveau message">
+        <button class="plein" id="btn-msg">+</button>
+      </div>
+      <div class="carte" id="l-messages" style="margin-top:8px"></div>
+    </section>
+
+    <!-- PLACES -->
+    <section class="vue" id="v-places">
+      <h2>Places attribuées</h2>
+      <input id="cherche" placeholder="Chercher un # ou un prénom">
+      <div class="chips" id="chips-niv"></div>
+      <div class="carte" id="l-places"></div>
+
+      <h2>Noms des places du local</h2>
+      <div class="ligne">
+        <input id="nouvelle-place" placeholder="Ex. : Bistro, Table basse 2, Pupitre 14">
+        <button class="plein" id="btn-place">+</button>
+      </div>
+      <div class="carte" id="l-nomsplaces" style="margin-top:8px"></div>
+    </section>
+
+    <!-- RÉGLAGES -->
+    <section class="vue" id="v-reglages">
+      <h2>Prénoms (restent sur ce cell)</h2>
+      <div class="pile">
+        <input type="file" id="file-prenoms" accept=".txt,.csv,text/plain">
+        <div class="note" id="note-prenoms"></div>
+      </div>
+
+      <h2>Semaine du cycle</h2>
+      <div class="pile">
+        <div class="note" id="note-semaine"></div>
+        <button class="sec" id="btn-semaine">Corriger la semaine</button>
+      </div>
+
+      <h2>NIP du tableau (pour sortir du mode élève)</h2>
+      <div class="ligne">
+        <input id="nip" inputmode="numeric" maxlength="8" placeholder="NIP">
+        <button class="plein" id="btn-nip">Enregistrer</button>
+      </div>
+
+      <h2>Compte</h2>
+      <div class="pile">
+        <div class="note" id="note-compte"></div>
+        <button class="danger" id="btn-logout">Se déconnecter</button>
+      </div>
+    </section>
+  </main>
+
+  <nav id="nav">
+    <button data-v="presences" class="on"><span>✋</span>Présences</button>
+    <button data-v="castor"><span>🦫</span>Castor</button>
+    <button data-v="places"><span>🪑</span>Places</button>
+    <button data-v="reglages"><span>⚙️</span>Réglages</button>
+  </nav>
+</div>
+
+<div class="sheet-fond" id="sheet-fond"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import * as E from './ema.js';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  let prenoms = E.lirePrenoms();
+  let config = {}, live = {}, places = {}, hist = {}, listes = {}, absences = {};
+  let c = null, user = null;
+  let filtreNiv = 0;
+
+  const lundiRef = () => config.lundiRef || E.LUNDI_REF_DEFAUT;
+  const banque = () => (config.messages && config.messages.length) ? config.messages : E.MESSAGES_CASTOR;
+  const nomsPlaces = () => (config.places && config.places.length) ? config.places : E.PLACES_DEFAUT;
+  const presentsNow = () => (c && c.p && hist[c.date] && hist[c.date][`P${c.p}`]) || {};
+  const absentsNow = () => (c && c.p && absences[c.date] && absences[c.date][`P${c.p}`]) || {};
+  const heure = (ts) => new Date(ts).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+
+  function toast(t) {
+    const el = $('toast'); el.textContent = t; el.style.display = 'block';
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = 'none', 2200);
+  }
+  const ecrire = (promesse, ok) => promesse.then(() => ok && toast(ok)).catch((e) => toast('Erreur : ' + (e.code || e.message)));
+
+  // ---------- Connexion ----------
+  if (!E.configOK) $('login-err').textContent = "Firebase n'est pas encore configuré (voir le guide, étape 4).";
+  $('btn-login').onclick = async () => {
+    $('login-err').textContent = '';
+    try { await E.connexion(); } catch (e) { $('login-err').textContent = 'Connexion impossible : ' + (e.code || e.message); }
+  };
+  $('btn-logout').onclick = () => E.deconnexion();
+
+  E.surAuth((u) => {
+    user = u;
+    $('accueil').hidden = !!u;
+    $('appli').hidden = !u;
+    if (u) { $('note-compte').textContent = u.email; ecouter(); }
+  });
+
+  let ecoute = false;
+  function ecouter() {
+    if (ecoute) return; ecoute = true;
+    const refus = (e) => {
+      $('appli').hidden = true; $('accueil').hidden = false;
+      $('login-err').textContent = `Ce compte n'a pas accès (${e.code}). Vérifie les règles Firebase.`;
+    };
+    E.onValue(E.r('config'), (s) => { config = s.val() || {}; tout(); }, refus);
+    E.onValue(E.r('live'), (s) => { live = s.val() || {}; tout(); }, refus);
+    E.onValue(E.r('places'), (s) => { places = s.val() || {}; tout(); }, refus);
+    E.onValue(E.r('listes'), (s) => { listes = s.val() || {}; tout(); }, refus);
+    E.onValue(E.query(E.r('presences'), E.orderByKey(), E.startAt(E.ilYaJours(35))), (s) => { hist = s.val() || {}; tout(); }, refus);
+    E.onValue(E.query(E.r('absences'), E.orderByKey(), E.startAt(E.ilYaJours(1))), (s) => { absences = s.val() || {}; tout(); }, refus);
+  }
+  setInterval(() => user && tout(), 20000);
+
+  // ---------- Navigation ----------
+  $('nav').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.vue').forEach((v) => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
+    window.scrollTo(0, 0);
+  };
+
+  // ---------- En-tête : période, mode, minuteur ----------
+  $('sel-p').onchange = () => {
+    const v = $('sel-p').value;
+    ecrire(v === 'auto' ? E.remove(E.r('live/forcage')) : E.set(E.r('live/forcage'), { date: E.isoDate(), p: Number(v) }));
+  };
+  $('seg-mode').onclick = (e) => {
+    const m = e.target.dataset.mode; if (!m) return;
+    ecrire(E.update(E.r('live'), { mode: m }), m === 'eleve' ? 'Tableau en mode élève' : 'Tableau en mode prof');
+  };
+  const commande = (action, extra = {}) => E.set(E.r('live/commande'), { action, ts: Date.now(), ...extra });
+  $('btn-start').onclick = async () => {
+    const min = parseInt($('duree').value, 10);
+    if (min > 0) await commande('duree', { min });
+    setTimeout(() => ecrire(commande('start'), 'Minuteur démarré'), 300);
+  };
+  $('btn-reset').onclick = () => ecrire(commande('reset'), 'Minuteur réinitialisé');
+
+  // ---------- Rendu général ----------
+  function tout() {
+    c = E.creneau(lundiRef(), live.forcage);
+    entete(); vuePresences(); vueCastor(); vuePlaces(); vueReglages();
+  }
+
+  function entete() {
+    const sem = c.jour ? (c.jour <= 5 ? 1 : 2) : null;
+    $('creneau').textContent = c.jour
+      ? `Jour ${c.jour} (sem. ${sem}) · ${c.p ? 'P' + c.p : 'hors période'}${c.math360 ? ' · Math 360' : ''}`
+      : 'Fin de semaine';
+    const forcee = live.forcage && live.forcage.date === c.date;
+    const opts = [`<option value="auto">Auto${!forcee && c.p ? ' (P' + c.p + ')' : ''}</option>`];
+    for (const p of Object.keys(E.PERIODES)) {
+      const m = c.jour && E.MATH360[c.jour].includes(Number(p)) ? ' ★' : '';
+      opts.push(`<option value="${p}" ${forcee && Number(live.forcage.p) === Number(p) ? 'selected' : ''}>P${p}${m}</option>`);
+    }
+    $('sel-p').innerHTML = opts.join('');
+    document.querySelectorAll('#seg-mode button').forEach((b) => b.classList.toggle('on', b.dataset.mode === (live.mode || 'prof')));
+  }
+
+  // ---------- Présences ----------
+  function vuePresences() {
+    const pres = presentsNow(), abs = absentsNow();
+    const att = E.attendus(c, hist, listes, lundiRef());
+    const setAtt = new Set(att.nums);
+    const nums = Object.keys(pres).sort((a, b) => pres[a] - pres[b]);
+
+    $('t-presents').textContent = `Présents (${nums.length})`;
+    $('l-presents').innerHTML = nums.length ? nums.map((n) => `
+      <div class="item tap" data-pres="${n}">
+        <div class="qui">${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
+        ${att.nums.length && !setAtt.has(n) ? '<span class="badge b-new">nouveau</span>' : ''}
+        ${places[n] ? `<span class="badge b-place">${esc(places[n])}</span>` : ''}
+        <span class="heure">${heure(pres[n])}</span>
+      </div>`).join('') : `<div class="vide">${c.p ? 'Personne encore.' : 'Hors période : choisis une période en haut.'}</div>`;
+
+    const manquants = att.nums.filter((n) => !pres[n]);
+    $('t-attendus').textContent = `Attendus, pas arrivés (${manquants.length})`;
+    $('l-attendus').innerHTML = manquants.length ? manquants.map((n) => `
+      <div class="item tap" data-att="${n}">
+        <div class="qui">${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
+        ${abs[n] ? '<span class="badge b-abs">absent</span>' : ''}
+      </div>`).join('') : `<div class="vide">${att.nums.length ? 'Tout le monde est là! 🎉' : 'Aucune liste attendue pour ce bloc.'}</div>`;
+
+    $('source-attendus').textContent = att.source === 'officielle' ? 'Selon la liste officielle de ce bloc.'
+      : att.source === 'aucune' ? "1re fois pour ce bloc : la liste se construit avec les inscriptions d'aujourd'hui."
+      : `D'après les présents du ${att.source} (même bloc du cycle).`;
+    const cle = c.jour && c.p ? `J${c.jour}P${c.p}` : null;
+    $('btn-officielle').disabled = !cle || !nums.length;
+    $('note-officielle').textContent = cle
+      ? (listes[cle] ? `Liste officielle Jour ${c.jour} · P${c.p} : ${Object.keys(listes[cle]).length} élèves. Confirmer de nouveau la remplace.` : `Jour ${c.jour} · P${c.p} n'a pas encore de liste officielle.`)
+      : '';
+
+    document.querySelectorAll('[data-pres]').forEach((el) => el.onclick = () => fichePresent(el.dataset.pres));
+    document.querySelectorAll('[data-att]').forEach((el) => el.onclick = () => ficheAttendu(el.dataset.att));
+  }
+
+  function optionsPlaces(n) {
+    return `<option value="">— Libre —</option>` + nomsPlaces().map((p) =>
+      `<option ${places[n] === p ? 'selected' : ''}>${esc(p)}</option>`).join('');
+  }
+
+  function fichePresent(n) {
+    sheet(`<h3>${esc(E.nom(prenoms, n))} <span class="num">#${n}</span></h3>
+      <div class="pile">
+        <label class="note">Place attribuée</label>
+        <select id="sh-place">${optionsPlaces(n)}</select>
+        <button class="danger" id="sh-retirer">Retirer de la liste des présents</button>
+        <button class="sec" id="sh-fermer">Fermer</button>
+      </div>`);
+    $('sh-place').onchange = () => majPlace(n, $('sh-place').value);
+    $('sh-retirer').onclick = () => { ecrire(E.remove(E.r(`presences/${c.date}/P${c.p}/${n}`)), 'Retiré'); fermerSheet(); };
+    $('sh-fermer').onclick = fermerSheet;
+  }
+
+  function ficheAttendu(n) {
+    const abs = absentsNow()[n];
+    sheet(`<h3>${esc(E.nom(prenoms, n))} <span class="num">#${n}</span></h3>
+      <div class="pile">
+        <button class="plein" id="sh-present">Marquer présent</button>
+        <button class="sec" id="sh-absent">${abs ? 'Enlever « absent »' : 'Marquer absent'}</button>
+        <button class="sec" id="sh-fermer">Fermer</button>
+      </div>`);
+    $('sh-present').onclick = () => { ecrire(E.set(E.r(`presences/${c.date}/P${c.p}/${n}`), Date.now()), 'Présent'); fermerSheet(); };
+    $('sh-absent').onclick = () => {
+      const chemin = E.r(`absences/${c.date}/P${c.p}/${n}`);
+      ecrire(abs ? E.remove(chemin) : E.set(chemin, true)); fermerSheet();
+    };
+    $('sh-fermer').onclick = fermerSheet;
+  }
+
+  $('btn-ajout').onclick = () => {
+    const n = $('ajout-num').value.trim();
+    if (!/^[3-6]\d\d$/.test(n)) return toast('Numéro à 3 chiffres (3XX à 6XX)');
+    if (!c.p) return toast('Choisis une période en haut');
+    ecrire(E.set(E.r(`presences/${c.date}/P${c.p}/${n}`), Date.now()), `${E.nom(prenoms, n)} ajouté`);
+    $('ajout-num').value = '';
+  };
+
+  $('btn-officielle').onclick = () => {
+    const nums = Object.keys(presentsNow());
+    const obj = Object.fromEntries(nums.map((n) => [n, true]));
+    ecrire(E.set(E.r(`listes/J${c.jour}P${c.p}`), obj), 'Liste officielle enregistrée');
+  };
+
+  // ---------- Castor ----------
+  function vueCastor() {
+    $('note-prochain').textContent = live.prochain ? `En attente : « ${live.prochain} »` : '';
+    const pres = presentsNow();
+    const courant = $('sel-pour').value;
+    $('sel-pour').innerHTML = '<option value="">Pour tout le groupe</option>' + Object.keys(pres).sort().map((n) =>
+      `<option value="${n}" ${courant === n ? 'selected' : ''}>Pour ${esc(E.nom(prenoms, n))} (#${n})</option>`).join('');
+    $('l-messages').innerHTML = banque().map((m, i) => `
+      <div class="item"><div class="qui" style="font-weight:500">${esc(m)}</div>
+      <button class="sec" data-delmsg="${i}" aria-label="Supprimer">✕</button></div>`).join('');
+    document.querySelectorAll('[data-delmsg]').forEach((b) => b.onclick = () => {
+      const liste = banque().slice(); liste.splice(Number(b.dataset.delmsg), 1);
+      ecrire(E.set(E.r('config/messages'), liste.length ? liste : null));
+    });
+  }
+  $('btn-prochain').onclick = () => {
+    const t = $('txt-prochain').value.trim(); if (!t) return;
+    ecrire(E.set(E.r('live/prochain'), t), 'Programmé'); $('txt-prochain').value = '';
+  };
+  $('btn-direct').onclick = () => {
+    const t = $('txt-direct').value.trim(); if (!t) return;
+    const pour = $('sel-pour').value || null;
+    ecrire(E.set(E.r('live/castor'), { texte: t, pour, ts: Date.now() }), 'Affiché au tableau');
+    $('txt-direct').value = '';
+  };
+  $('btn-msg').onclick = () => {
+    const t = $('nouveau-msg').value.trim(); if (!t) return;
+    ecrire(E.set(E.r('config/messages'), [...banque(), t]), 'Ajouté'); $('nouveau-msg').value = '';
+  };
+
+  // ---------- Places ----------
+  $('chips-niv').innerHTML = [0, 3, 4, 5, 6].map((n) => `<button data-niv="${n}" class="${n === 0 ? 'on' : ''}">${n ? n + 'e' : 'Tous'}</button>`).join('');
+  $('chips-niv').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    filtreNiv = Number(b.dataset.niv);
+    document.querySelectorAll('#chips-niv button').forEach((x) => x.classList.toggle('on', x === b));
+    vuePlaces();
+  };
+  $('cherche').oninput = () => vuePlaces();
+
+  function majPlace(n, valeur) {
+    ecrire(valeur ? E.set(E.r(`places/${n}`), valeur) : E.remove(E.r(`places/${n}`)),
+      valeur ? `${E.nom(prenoms, n)} → ${valeur}` : 'Place libre');
+  }
+
+  function vuePlaces() {
+    const q = $('cherche').value.trim().toLowerCase();
+    const nums = [...new Set([...Object.keys(prenoms), ...Object.keys(places)])].sort()
+      .filter((n) => !filtreNiv || E.niveauDe(n) === filtreNiv)
+      .filter((n) => !q || n.includes(q) || (prenoms[n] || '').toLowerCase().includes(q));
+    $('l-places').innerHTML = nums.length ? nums.map((n) => `
+      <div class="item"><div class="qui">${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
+      <select data-place="${n}">${optionsPlaces(n)}</select></div>`).join('')
+      : '<div class="vide">Importe tes prénoms dans Réglages pour voir tes élèves ici.</div>';
+    document.querySelectorAll('[data-place]').forEach((s) => s.onchange = () => majPlace(s.dataset.place, s.value));
+
+    $('l-nomsplaces').innerHTML = nomsPlaces().map((p, i) => `
+      <div class="item"><div class="qui" style="font-weight:500">${esc(p)}</div>
+      <button class="sec" data-delplace="${i}" aria-label="Supprimer">✕</button></div>`).join('');
+    document.querySelectorAll('[data-delplace]').forEach((b) => b.onclick = () => {
+      const liste = nomsPlaces().slice(); liste.splice(Number(b.dataset.delplace), 1);
+      ecrire(E.set(E.r('config/places'), liste));
+    });
+  }
+  $('btn-place').onclick = () => {
+    const t = $('nouvelle-place').value.trim(); if (!t) return;
+    if (nomsPlaces().includes(t)) return toast('Cette place existe déjà');
+    ecrire(E.set(E.r('config/places'), [...nomsPlaces(), t]), 'Place ajoutée'); $('nouvelle-place').value = '';
+  };
+
+  // ---------- Réglages ----------
+  function vueReglages() {
+    const n = Object.keys(prenoms).length;
+    $('note-prenoms').textContent = n ? `${n} prénoms sur ce cell.` : 'Aucun prénom importé : seuls les # seront affichés.';
+    const now = new Date();
+    const sem = E.semaine(now, lundiRef());
+    $('note-semaine').textContent = `Cette semaine = semaine ${sem}${c.jour ? ` (aujourd'hui : jour ${c.jour})` : ''}.`;
+    $('btn-semaine').textContent = `Corriger : on est en semaine ${sem === 1 ? 2 : 1}`;
+    if (document.activeElement !== $('nip')) $('nip').value = config.nip || E.NIP_DEFAUT;
+  }
+  $('btn-semaine').onclick = () => {
+    const d = new Date(lundiRef() + 'T12:00:00'); d.setDate(d.getDate() + 7);
+    ecrire(E.set(E.r('config/lundiRef'), E.isoDate(d)), 'Semaine corrigée');
+  };
+  $('btn-nip').onclick = () => {
+    const v = $('nip').value.trim();
+    if (!/^\d{4,8}$/.test(v)) return toast('4 à 8 chiffres');
+    ecrire(E.set(E.r('config/nip'), v), 'NIP enregistré');
+  };
+  $('file-prenoms').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const obj = E.analyserPrenoms(await f.text());
+    const n = Object.keys(obj).length;
+    if (!n) return toast('Aucun prénom reconnu (format : 312 Prénom)');
+    E.enregistrerPrenoms(obj); prenoms = obj; toast(`${n} prénoms importés`); tout();
+  };
+
+  // ---------- Feuille du bas ----------
+  function sheet(html) { $('sheet').innerHTML = html; $('sheet').classList.add('on'); $('sheet-fond').classList.add('on'); }
+  function fermerSheet() { $('sheet').classList.remove('on'); $('sheet-fond').classList.remove('on'); }
+  $('sheet-fond').onclick = fermerSheet;
+
+  // Garde l'écran allumé pendant l'utilisation
+  async function eveil() { try { await navigator.wakeLock?.request('screen'); } catch {} }
+  eveil(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && eveil());
+</script>
+</body>
+</html>

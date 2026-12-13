@@ -269,6 +269,94 @@
     .buttons { margin-left: 0; width: 100%; }
     .buttons button { flex: 1; }
   }
+
+  /* ================= Classe (présences, castor) ================= */
+  :root { --accent: #3E7C86; --castor: #8A5A3B; --castor-bg: #F6EDE4; }
+  .main { flex-direction: row; }
+  .stage { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .side {
+    display: none; width: clamp(230px, 22vw, 340px); flex: 0 0 auto;
+    background: var(--panel-bg); border: 1px solid var(--border); border-radius: 18px;
+    flex-direction: column; overflow: hidden;
+  }
+  body.classe-on .side { display: flex; }
+  .side-head { padding: 12px 14px 8px; border-bottom: 1px solid var(--border); }
+  .slot { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  #arrive-btn {
+    width: 100%; margin-top: 8px; padding: 16px; font-size: 1.35rem; border-radius: 14px;
+    background: var(--accent); color: #fff;
+  }
+  .side h3 { margin: 10px 14px 4px; font-size: 0.95rem; color: var(--muted); }
+  #presents { list-style: none; margin: 0; padding: 0 10px 10px; overflow-y: auto; flex: 1; }
+  #presents li {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 8px; border-bottom: 1px solid var(--border); font-size: 1.15rem; font-weight: 600;
+  }
+  #presents .place {
+    font-size: 0.8rem; font-weight: 700; background: var(--castor-bg); color: var(--castor);
+    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  }
+
+  /* Mode élève : aucun réglage visible */
+  body.mode-eleve .controls, body.mode-eleve #settings-btn { display: none !important; }
+  #lock-btn {
+    display: none; position: fixed; left: 10px; bottom: 10px; z-index: 20;
+    background: transparent; color: var(--muted); opacity: 0.35; padding: 6px 10px; font-size: 1.1rem;
+  }
+  body.mode-eleve #lock-btn { display: block; }
+  .classe-row .status { font-size: 0.85rem; color: var(--muted); align-self: center; }
+  .classe-row .ok { color: var(--timer-done); font-weight: 700; }
+  .btn-sec { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; }
+
+  /* Fenêtres par-dessus (overlay) */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    background: rgba(20, 26, 28, 0.55); align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay.open { display: flex; }
+  .card {
+    background: var(--panel-bg); color: var(--text); border-radius: 22px; padding: 22px 24px;
+    width: min(1100px, 96vw); max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1.8rem; }
+  .card .close { float: right; background: var(--bg); color: var(--text); border: 1px solid var(--border); font-size: 1.1rem; }
+  .tabs { display: flex; gap: 8px; margin: 8px 0 14px; flex-wrap: wrap; }
+  .tabs button { background: var(--bg); color: var(--text); border: 2px solid var(--border); font-size: 1.2rem; padding: 10px 22px; }
+  .tabs button.on { border-color: var(--accent); color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+  .grid button {
+    padding: 20px 0; font-size: 1.9rem; font-weight: 800; border-radius: 14px;
+    background: var(--timer-normal-bg); color: var(--accent); border: 2px solid transparent;
+  }
+  .grid button:active { border-color: var(--accent); }
+  .sub { color: var(--muted); font-weight: 600; margin: 14px 0 8px; }
+  .confirm { text-align: center; padding: 20px 0; }
+  .confirm .big { font-size: 3rem; font-weight: 800; margin: 10px 0 24px; }
+  .confirm button { font-size: 1.6rem; padding: 16px 40px; margin: 0 10px; }
+  .yes { background: var(--timer-done); color: #fff; }
+  .no { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+
+  /* Castor */
+  .castor-card {
+    background: var(--castor-bg); color: #3b2a1e; border-radius: 28px; padding: 28px 36px;
+    display: flex; align-items: center; gap: 28px; width: min(1000px, 94vw);
+    box-shadow: 0 20px 60px rgba(0,0,0,.3); animation: pop .35s ease-out;
+  }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .castor-avatar { width: 190px; height: 190px; flex: 0 0 auto; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 150px; overflow: hidden; }
+  .castor-avatar img { width: 100%; height: 100%; object-fit: contain; }
+  .bulle { background: #fff; border-radius: 22px; padding: 22px 26px; position: relative; flex: 1; }
+  .bulle:before { content: ""; position: absolute; left: -16px; top: 50%; transform: translateY(-50%); border: 12px solid transparent; border-right-color: #fff; }
+  .bulle .qui { font-size: 2.6rem; font-weight: 800; color: var(--castor); }
+  .bulle .texte { font-size: 2rem; font-weight: 600; margin-top: 6px; line-height: 1.25; }
+  .bulle .tplace { margin-top: 12px; font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+
+  /* Clavier NIP */
+  .pin { width: min(360px, 92vw); text-align: center; }
+  .pin .dots { font-size: 2.2rem; letter-spacing: .4em; min-height: 1.4em; }
+  .pin .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .pin .keys button { font-size: 1.6rem; padding: 16px 0; background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  @media (prefers-reduced-motion: reduce) { .castor-card { animation: none; } }
 </style>
 </head>
 <body>
@@ -350,19 +438,77 @@
       </div>
       <div class="msg" id="defi-msg"></div>
     </div>
+
+    <!-- Ligne 4 : classe (connexion, prénoms, castor) -->
+    <div class="row classe-row">
+      <div class="row-title">Classe</div>
+      <button class="btn-sec" id="login-btn">Connexion Google</button>
+      <span class="status" id="login-status">Non connecté</span>
+      <div class="field">
+        <label for="file-prenoms">Prénoms (fichier .txt, reste sur cet ordi)</label>
+        <input type="file" id="file-prenoms" accept=".txt,.csv,text/plain">
+      </div>
+      <div class="field">
+        <label for="file-castor">Image du castor</label>
+        <input type="file" id="file-castor" accept="image/*">
+      </div>
+      <button class="btn-sec" id="eleve-btn">Passer en mode élève</button>
+    </div>
   </div>
 
   <div class="main">
-    <div class="image-panel">
-      <img id="preview-img" alt="Image affichée">
-      <div class="placeholder" id="img-placeholder">Aucune image importée</div>
+    <div class="stage">
+      <div class="image-panel">
+        <img id="preview-img" alt="Image affichée">
+        <div class="placeholder" id="img-placeholder">Aucune image importée</div>
+      </div>
+
+      <div class="timer-panel state-normal" id="timer-panel">
+        <div class="time-display" id="time-display">30:00</div>
+        <div class="status-badge" id="status-badge">En cours</div>
+        <div class="defi-countdown" id="defi-countdown"></div>
+      </div>
     </div>
 
-    <div class="timer-panel state-normal" id="timer-panel">
-      <div class="time-display" id="time-display">30:00</div>
-      <div class="status-badge" id="status-badge">En cours</div>
-      <div class="defi-countdown" id="defi-countdown"></div>
+    <aside class="side" id="side">
+      <div class="side-head">
+        <div class="slot" id="slot-label">—</div>
+        <button id="arrive-btn">✋ Je suis arrivé!</button>
+      </div>
+      <h3 id="presents-title">Présents (0)</h3>
+      <ul id="presents"></ul>
+    </aside>
+  </div>
+</div>
+
+<button id="lock-btn" title="Mode prof">🔒</button>
+
+<!-- Inscription d'un élève -->
+<div class="overlay" id="ov-arrive">
+  <div class="card">
+    <button class="close" id="arrive-close">✕ Fermer</button>
+    <div id="arrive-body"></div>
+  </div>
+</div>
+
+<!-- Message du castor -->
+<div class="overlay" id="ov-castor">
+  <div class="castor-card">
+    <div class="castor-avatar" id="castor-avatar">🦫</div>
+    <div class="bulle">
+      <div class="qui" id="castor-qui"></div>
+      <div class="texte" id="castor-texte"></div>
+      <div class="tplace" id="castor-place"></div>
     </div>
+  </div>
+</div>
+
+<!-- NIP pour revenir en mode prof -->
+<div class="overlay" id="ov-pin">
+  <div class="card pin">
+    <h2>Mode prof</h2>
+    <div class="dots" id="pin-dots"></div>
+    <div class="keys" id="pin-keys"></div>
   </div>
 </div>
 
@@ -544,6 +690,240 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') requestWakeLock();
   });
+</script>
+
+<script type="module">
+  import * as E from './ema.js';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- État ----------
+  let prenoms = E.lirePrenoms();
+  let config = {};           // math360/config
+  let live = {};             // math360/live
+  let places = {};           // math360/places  { "312": "Bistro" }
+  let hist = {};             // math360/presences (35 derniers jours)
+  let listes = {};           // math360/listes (listes officielles)
+  let c = null;              // créneau courant
+  let connecte = false;
+  const debut = Date.now();  // pour ignorer les vieilles commandes au chargement
+
+  const lundiRef = () => config.lundiRef || E.LUNDI_REF_DEFAUT;
+  const presentsNow = () => (c && c.p && hist[c.date] && hist[c.date][`P${c.p}`]) || {};
+
+  // ---------- Avatar du castor (gardé sur cet ordi) ----------
+  function afficherAvatar() {
+    const data = localStorage.getItem('ema_castor_img');
+    $('castor-avatar').innerHTML = data ? `<img src="${data}" alt="Castor">` : '🦫';
+  }
+  afficherAvatar();
+  $('file-castor').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 384 / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      try { localStorage.setItem('ema_castor_img', cv.toDataURL('image/png')); } catch {}
+      afficherAvatar();
+    };
+    img.src = URL.createObjectURL(f);
+  });
+
+  // ---------- Prénoms (gardés sur cet ordi) ----------
+  $('file-prenoms').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const obj = E.analyserPrenoms(await f.text());
+    const n = Object.keys(obj).length;
+    if (n) { E.enregistrerPrenoms(obj); prenoms = obj; }
+    majStatut(n ? `${n} prénoms importés` : 'Aucun prénom reconnu (format : 312 Prénom)');
+    rendre();
+  });
+
+  function majStatut(extra) {
+    const nP = Object.keys(prenoms).length;
+    const base = !E.configOK ? 'Firebase pas encore configuré (voir le guide)'
+      : connecte ? `<span class="ok">Connecté</span> · ${nP} prénoms` : 'Non connecté';
+    $('login-status').innerHTML = base + (extra ? ` · ${esc(extra)}` : '');
+    $('login-btn').textContent = connecte ? 'Déconnexion' : 'Connexion Google';
+  }
+
+  // ---------- Connexion ----------
+  $('login-btn').addEventListener('click', async () => {
+    if (!E.configOK) return majStatut();
+    try { connecte ? await E.deconnexion() : await E.connexion(); }
+    catch (err) { majStatut('Connexion refusée : ' + (err.code || err.message)); }
+  });
+
+  E.surAuth((user) => {
+    connecte = !!user;
+    document.body.classList.toggle('classe-on', connecte);
+    majStatut();
+    if (connecte) ecouter();
+  });
+
+  // ---------- Écoute Firebase ----------
+  let ecoute = false;
+  function ecouter() {
+    if (ecoute) return; ecoute = true;
+    const err = (e) => majStatut('Accès refusé par Firebase (' + e.code + ')');
+    E.onValue(E.r('config'), (s) => { config = s.val() || {}; tick(); }, err);
+    E.onValue(E.r('places'), (s) => { places = s.val() || {}; rendre(); }, err);
+    E.onValue(E.r('listes'), (s) => { listes = s.val() || {}; rendre(); }, err);
+    E.onValue(E.query(E.r('presences'), E.orderByKey(), E.startAt(E.ilYaJours(35))),
+      (s) => { hist = s.val() || {}; rendre(); }, err);
+    E.onValue(E.r('live'), (s) => { const old = live; live = s.val() || {}; appliquerLive(old); }, err);
+  }
+
+  // ---------- Créneau courant (recalculé chaque 20 s) ----------
+  function tick() {
+    c = E.creneau(lundiRef(), live.forcage);
+    rendre();
+  }
+  setInterval(tick, 20000);
+  tick();
+
+  // ---------- Commandes venant du cell ----------
+  function appliquerLive(old) {
+    // Mode élève / prof
+    const eleve = live.mode === 'eleve';
+    document.body.classList.toggle('mode-eleve', eleve);
+
+    // Minuteur
+    const cmd = live.commande;
+    if (cmd && cmd.ts > debut && (!old.commande || old.commande.ts !== cmd.ts)) {
+      if (cmd.action === 'start') document.getElementById('start-btn').click();
+      if (cmd.action === 'reset') document.getElementById('reset-btn').click();
+      if (cmd.action === 'duree' && cmd.min) {
+        const t = document.getElementById('total-minutes');
+        t.value = cmd.min; t.dispatchEvent(new Event('change'));
+      }
+    }
+
+    // Message du castor diffusé
+    const m = live.castor;
+    if (m && m.ts > debut && (!old.castor || old.castor.ts !== m.ts)) {
+      montrerCastor(m.pour ? E.nom(prenoms, m.pour) : 'Le castor dit…', m.texte, '');
+    }
+    tick();
+  }
+
+  // ---------- Rendu de la colonne Présents ----------
+  function rendre() {
+    if (!c) return;
+    const jourTxt = c.jour ? `Jour ${c.jour}` : 'Fin de semaine';
+    const pTxt = c.p ? `P${c.p} (${E.PERIODES[c.p][0].replace(':', 'h')})` : 'hors période';
+    $('slot-label').textContent = `${jourTxt} · ${pTxt}${c.math360 ? ' · Math 360' : ''}`;
+    $('arrive-btn').disabled = !c.p;
+
+    const pres = presentsNow();
+    const nums = Object.keys(pres).sort((a, b) => pres[a] - pres[b]);
+    $('presents-title').textContent = `Présents (${nums.length})`;
+    $('presents').innerHTML = nums.map((n) =>
+      `<li><span>${esc(E.nom(prenoms, n))}</span>${places[n] ? `<span class="place">${esc(places[n])}</span>` : ''}</li>`
+    ).join('');
+  }
+
+  // ---------- Inscription : « Je suis arrivé! » ----------
+  const ov = $('ov-arrive'), body = $('arrive-body');
+  let fermeAuto = null;
+  function ouvrir() { ov.classList.add('open'); armerFermeture(); }
+  function fermer() { ov.classList.remove('open'); clearTimeout(fermeAuto); }
+  function armerFermeture() { clearTimeout(fermeAuto); fermeAuto = setTimeout(fermer, 45000); }
+  $('arrive-close').addEventListener('click', fermer);
+  $('arrive-btn').addEventListener('click', () => { etapeChoix(); ouvrir(); });
+
+  function tuiles(nums) {
+    return `<div class="grid">${nums.map((n) => `<button data-n="${n}">${n}</button>`).join('')}</div>`;
+  }
+
+  function etapeChoix(niveau) {
+    armerFermeture();
+    const deja = presentsNow();
+    const att = E.attendus(c, hist, listes, lundiRef()).nums.filter((n) => !deja[n]);
+    const tous = Object.keys(prenoms).filter((n) => !deja[n]).sort();
+    let html = '<h2>Quel est ton numéro?</h2>';
+    if (att.length && !niveau) {
+      html += `<div class="sub">Élèves attendus</div>${tuiles(att)}<div class="sub">Pas dans la liste?</div>`;
+    }
+    html += `<div class="tabs">${[3, 4, 5, 6].map((nv) =>
+      `<button data-nv="${nv}" class="${niveau === nv ? 'on' : ''}">${nv}e année</button>`).join('')}</div>`;
+    if (niveau) {
+      const liste = tous.filter((n) => E.niveauDe(n) === niveau);
+      html += liste.length ? tuiles(liste)
+        : '<div class="sub">Aucun numéro (as-tu importé les prénoms sur cet ordi?)</div>';
+    }
+    body.innerHTML = html;
+    body.querySelectorAll('[data-nv]').forEach((b) => b.onclick = () => etapeChoix(Number(b.dataset.nv)));
+    body.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => etapeConfirmer(b.dataset.n, niveau));
+  }
+
+  function etapeConfirmer(n, niveau) {
+    armerFermeture();
+    const p = prenoms[n];
+    body.innerHTML = `<div class="confirm">
+      <h2>Numéro ${n}</h2>
+      <div class="big">${p ? `C'est toi, ${esc(p)}?` : 'C\'est bien ton numéro?'}</div>
+      <button class="yes" id="oui">Oui!</button><button class="no" id="non">Non</button></div>`;
+    $('non').onclick = () => etapeChoix(niveau);
+    $('oui').onclick = () => inscrire(n);
+  }
+
+  async function inscrire(n) {
+    fermer();
+    try {
+      await E.set(E.r(`presences/${c.date}/P${c.p}/${n}`), Date.now());
+    } catch (e) { return montrerCastor('Oups!', "L'inscription n'a pas fonctionné. Avertis M. Stéphane.", ''); }
+    // Message : celui écrit au cell pour le prochain élève, sinon un au hasard
+    let texte = live.prochain;
+    if (texte) { E.remove(E.r('live/prochain')); }
+    else {
+      const banque = (config.messages && config.messages.length) ? config.messages : E.MESSAGES_CASTOR;
+      texte = banque[Math.floor(Math.random() * banque.length)];
+    }
+    montrerCastor(`Salut ${E.nom(prenoms, n)}!`, texte, places[n] ? `Ta place : ${places[n]}` : '');
+  }
+
+  // ---------- Castor ----------
+  let castorTimer = null;
+  function montrerCastor(qui, texte, place) {
+    $('castor-qui').textContent = qui;
+    $('castor-texte').textContent = texte || '';
+    $('castor-place').textContent = place || '';
+    $('ov-castor').classList.add('open');
+    clearTimeout(castorTimer);
+    castorTimer = setTimeout(() => $('ov-castor').classList.remove('open'), 5000);
+  }
+  $('ov-castor').addEventListener('click', () => $('ov-castor').classList.remove('open'));
+
+  // ---------- Mode élève / prof ----------
+  $('eleve-btn').addEventListener('click', () => {
+    if (connecte) E.update(E.r('live'), { mode: 'eleve' });
+    else document.body.classList.add('mode-eleve');
+  });
+
+  let pin = '';
+  const keys = ['1','2','3','4','5','6','7','8','9','✕','0','OK'];
+  $('pin-keys').innerHTML = keys.map((k) => `<button data-k="${k}">${k}</button>`).join('');
+  $('lock-btn').addEventListener('click', () => { pin = ''; $('pin-dots').textContent = ''; $('ov-pin').classList.add('open'); });
+  $('pin-keys').addEventListener('click', (e) => {
+    const k = e.target.dataset.k; if (!k) return;
+    if (k === '✕') { $('ov-pin').classList.remove('open'); return; }
+    if (k === 'OK') {
+      if (pin === String(config.nip || E.NIP_DEFAUT)) {
+        $('ov-pin').classList.remove('open');
+        if (connecte) E.update(E.r('live'), { mode: 'prof' });
+        else document.body.classList.remove('mode-eleve');
+      } else { pin = ''; $('pin-dots').textContent = '✗'; }
+      return;
+    }
+    if (pin.length < 8) pin += k;
+    $('pin-dots').textContent = '•'.repeat(pin.length);
+  });
+
+  majStatut();
 </script>
 </body>
 </html>

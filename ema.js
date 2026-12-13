@@ -1,0 +1,187 @@
+// ============================================================
+//  ema.js — base commune de l'écran TBI (index.html) et de la
+//  télécommande (cell.html). Firebase + horaire + prénoms.
+// ============================================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getDatabase, ref, onValue, set, update, remove, get, push,
+  query, orderByKey, startAt, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// ------------------------------------------------------------
+// 1) À REMPLIR : collé depuis la console Firebase (voir le guide)
+// ------------------------------------------------------------
+export const firebaseConfig = {
+  apiKey: "AIzaSyCNwB0qeghtXaSZP2YdMQ79u1QWZYQB6zk",
+  authDomain: "ema-classe.firebaseapp.com",
+  databaseURL: "https://ema-classe-default-rtdb.firebaseio.com",
+  projectId: "ema-classe",
+  storageBucket: "ema-classe.firebasestorage.app",
+  messagingSenderId: "102140561826",
+  appId: "1:102140561826:web:ceecb77a859c0f454acafb"
+};
+
+export const configOK = !String(firebaseConfig.apiKey).includes("COLLER_ICI");
+
+let app = null, auth = null, db = null;
+if (configOK) {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getDatabase(app);
+}
+export { auth, db, ref, onValue, set, update, remove, get, push, query, orderByKey, startAt, serverTimestamp };
+
+const ROOT = "math360";
+export const r = (path = "") => ref(db, path ? `${ROOT}/${path}` : ROOT);
+
+export function connexion() {
+  return signInWithPopup(auth, new GoogleAuthProvider());
+}
+export function deconnexion() { return signOut(auth); }
+export function surAuth(cb) {
+  if (!configOK) { cb(null); return; }
+  onAuthStateChanged(auth, cb);
+}
+
+// ------------------------------------------------------------
+// 2) Horaire : périodes de 30 min et blocs Math 360 du cycle
+// ------------------------------------------------------------
+export const PERIODES = {
+  1: ["09:10", "09:40"], 2: ["09:40", "10:10"], 3: ["10:10", "10:40"],
+  4: ["11:00", "11:30"], 5: ["11:30", "12:00"],
+  6: ["13:10", "13:40"], 7: ["13:40", "14:10"], 8: ["14:10", "14:40"],
+  9: ["15:00", "15:30"], 10: ["15:30", "16:00"]
+};
+
+// Jour du cycle -> périodes où il y a Math 360 (d'après l'horaire officiel 2026-2027)
+export const MATH360 = {
+  1: [2, 3, 4, 5], 2: [6, 7, 8, 10], 3: [1, 3, 9, 10], 4: [3, 5, 6, 7], 5: [1, 2, 5, 9],
+  6: [2, 4, 10], 7: [3, 7, 9, 10], 8: [3, 4, 5, 9], 9: [1, 6, 9, 10], 10: [1, 4, 5, 9]
+};
+
+const JOURS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+
+export function isoDate(d = new Date()) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function minutesDe(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+
+// Semaine 1 ou 2, à partir d'un lundi de référence (= semaine 1)
+export function semaine(d, lundiRef) {
+  const ref0 = new Date(lundiRef + "T12:00:00");
+  const jour = new Date(d); jour.setHours(12, 0, 0, 0);
+  const semaines = Math.floor(Math.round((jour - ref0) / 86400000) / 7);
+  return ((semaines % 2) + 2) % 2 === 0 ? 1 : 2;
+}
+
+// Jour du cycle (1 à 10), ou null la fin de semaine
+export function jourCycle(d, lundiRef) {
+  const wd = d.getDay();
+  if (wd === 0 || wd === 6) return null;
+  return (semaine(d, lundiRef) - 1) * 5 + wd;
+}
+
+// Période en cours. Pendant une pause (récré, dîner), on prend la prochaine
+// période si elle commence dans 20 min ou moins. Décalage de 3 min pour que
+// les élèves qui arrivent juste avant la cloche comptent pour la bonne période.
+export function periodeAuto(d = new Date()) {
+  const t = d.getHours() * 60 + d.getMinutes() + 3;
+  for (const [p, [a, b]] of Object.entries(PERIODES)) {
+    if (t >= minutesDe(a) && t < minutesDe(b)) return Number(p);
+  }
+  for (const [p, [a]] of Object.entries(PERIODES)) {
+    const debut = minutesDe(a);
+    if (debut > t && debut - t <= 20) return Number(p);
+  }
+  return null;
+}
+
+export function libelleJour(d) { return `${JOURS[d.getDay()]} ${d.getDate()}`; }
+
+// Créneau courant { date, jour, p, math360 } — tient compte d'un forçage fait au cell
+export function creneau(lundiRef, forcage) {
+  const now = new Date();
+  const date = isoDate(now);
+  const jour = jourCycle(now, lundiRef);
+  let p = periodeAuto(now);
+  if (forcage && forcage.date === date && forcage.p) p = Number(forcage.p);
+  const math360 = !!(jour && p && MATH360[jour].includes(p));
+  return { date, jour, p, math360 };
+}
+
+export const cleCreneau = (c) => `${c.date}/P${c.p}`;
+
+// Élèves attendus pour un créneau :
+//  - la liste officielle (confirmée au cell) si elle existe;
+//  - sinon, les présents de la dernière fois où ce même bloc (jour du cycle + période) a eu lieu.
+// hist = { "AAAA-MM-JJ": { "P3": { "312": ts, ... } } }
+export function attendus(c, hist, listes, lundiRef) {
+  if (!c.jour || !c.p) return { nums: [], source: "aucune" };
+  const off = listes && listes[`J${c.jour}P${c.p}`];
+  if (off && Object.keys(off).length) return { nums: Object.keys(off).sort(), source: "officielle" };
+  const dates = Object.keys(hist || {}).filter((d) => d < c.date).sort().reverse();
+  for (const d of dates) {
+    const pres = hist[d] && hist[d][`P${c.p}`];
+    if (pres && jourCycle(new Date(d + "T12:00:00"), lundiRef) === c.jour) {
+      return { nums: Object.keys(pres).sort(), source: d };
+    }
+  }
+  return { nums: [], source: "aucune" };
+}
+
+export function ilYaJours(n) { const d = new Date(); d.setDate(d.getDate() - n); return isoDate(d); }
+
+// ------------------------------------------------------------
+// 3) Prénoms : importés d'un fichier, gardés SEULEMENT sur l'appareil
+// ------------------------------------------------------------
+const CLE_PRENOMS = "ema_prenoms_v1";
+
+export function lirePrenoms() {
+  try { return JSON.parse(localStorage.getItem(CLE_PRENOMS)) || {}; } catch { return {}; }
+}
+
+// Accepte une ligne par élève : "312 Prénom", "312;Prénom", "312,Prénom" ou "312<tab>Prénom"
+export function analyserPrenoms(texte) {
+  const res = {};
+  for (const ligne of texte.split(/\r?\n/)) {
+    const m = ligne.trim().match(/^(\d{3})\s*[;,\t ]\s*(.+)$/);
+    if (m) res[m[1]] = m[2].trim();
+  }
+  return res;
+}
+
+export function enregistrerPrenoms(obj) {
+  try { localStorage.setItem(CLE_PRENOMS, JSON.stringify(obj)); return true; } catch { return false; }
+}
+
+export const niveauDe = (num) => Number(String(num)[0]); // 3XX -> 3e, etc.
+export const nom = (prenoms, num) => prenoms[num] || `#${num}`;
+
+// ------------------------------------------------------------
+// 4) Valeurs par défaut
+// ------------------------------------------------------------
+export const LUNDI_REF_DEFAUT = "2026-08-31";
+
+export const PLACES_DEFAUT = [
+  "Bistro", "Table basse 1", "Table basse 2", "Table basse 3",
+  "Pupitre 1", "Pupitre 2", "Pupitre 3", "Pupitre 4",
+  "Table A", "Table B", "Table C"
+];
+
+export const MESSAGES_CASTOR = [
+  "Bonne journée!", "Content de te voir!", "Prêt pour un défi?",
+  "Aujourd'hui, tu vas apprendre quelque chose de nouveau.",
+  "Tu es capable!", "Une erreur, c'est une occasion d'apprendre.",
+  "Bienvenue dans la tanière des maths!", "Ton cerveau est un muscle : on l'entraîne!",
+  "Respire, souris, et on y va!", "Les castors construisent un barrage une branche à la fois.",
+  "Merci d'être là!", "Je crois en toi!", "Aujourd'hui, on vise l'autonomie!",
+  "Pose des questions : c'est comme ça qu'on grandit.", "Fais de ton mieux, c'est déjà beaucoup!",
+  "Prêt? Partez, calculez!", "Bon retour parmi nous!", "On va avoir du plaisir aujourd'hui!",
+  "Ta persévérance fait la différence.", "Un pas à la fois, comme un castor!"
+];
+
+export const NIP_DEFAUT = "0360";
