@@ -67,6 +67,14 @@
   .chips button.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
   .item select { width: auto; max-width: 52%; padding: 8px; }
 
+  .tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .tuile { border: 3px solid transparent; border-radius: 14px; padding: 12px 6px; font-weight: 800; font-size: 1rem; text-align: center; }
+  .tuile small { display: block; font-weight: 600; opacity: .7; font-size: .75rem; }
+  .tuile.n3 { background: #FBE7A1; color: #6B5310; } .tuile.n4 { background: #CDEBC5; color: #24572A; }
+  .tuile.n5 { background: #C9E0FA; color: #1D4A7A; } .tuile.n6 { background: #F8C6C6; color: #7A2525; }
+  .tuile.ok { border-color: #2F6B47; box-shadow: 0 0 0 2px #fff inset; }
+  .tuile.ok::before { content: "✓ "; }
+  .gagnant { font-size: 1.1rem; font-weight: 800; }
   nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; background: var(--panel);
     border-top: 1px solid var(--border); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
   nav button { flex: 1; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.78rem; padding: 8px 2px; }
@@ -138,6 +146,21 @@
       <div class="note" id="note-officielle"></div>
     </section>
 
+    <!-- DÉFI -->
+    <section class="vue" id="v-defi">
+      <h2><span id="t-defi">Réussites (0)</span></h2>
+      <div class="note">Tape un élève qui t'a montré une bonne réponse (tape encore pour annuler).</div>
+      <div class="tuiles" id="l-defi" style="margin-top:8px"></div>
+
+      <h2>Tirage des billets</h2>
+      <div class="ligne">
+        <input id="nb-gagnants" type="number" min="1" max="10" value="3" inputmode="numeric" aria-label="Nombre de gagnants" style="max-width:90px">
+        <button class="plein" id="btn-tirer">🎲 Tirer les gagnants</button>
+      </div>
+      <div class="note" id="note-tirage"></div>
+      <div class="carte" id="res-tirage" style="margin-top:8px"></div>
+    </section>
+
     <!-- CASTOR -->
     <section class="vue" id="v-castor">
       <h2>Message pour le prochain élève qui s'inscrit</h2>
@@ -185,6 +208,14 @@
         <div class="note" id="note-prenoms"></div>
       </div>
 
+      <h2>Portail ÉMA (billets)</h2>
+      <div class="pile">
+        <input id="portail-url" placeholder="Adresse /exec du Portail">
+        <input id="portail-cle" placeholder="Clé donnée par preparerMath360()">
+        <div class="ligne"><button class="plein" id="btn-portail">Enregistrer</button><button class="sec" id="btn-ping">Tester</button></div>
+        <div class="note" id="note-portail"></div>
+      </div>
+
       <h2>Semaine du cycle</h2>
       <div class="pile">
         <div class="note" id="note-semaine"></div>
@@ -210,6 +241,7 @@
 
   <nav id="nav">
     <button data-v="presences" class="on"><span>✋</span>Présences</button>
+    <button data-v="defi"><span>🎯</span>Défi</button>
     <button data-v="castor"><span>🦫</span>Castor</button>
     <button data-v="places"><span>🪑</span>Places</button>
     <button data-v="reglages"><span>⚙️</span>Réglages</button>
@@ -227,7 +259,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   let prenoms = E.lirePrenoms();
-  let config = {}, live = {}, places = {}, hist = {}, listes = {}, absences = {};
+  let config = {}, live = {}, places = {}, hist = {}, listes = {}, absences = {}, defis = {};
   let c = null, user = null;
   let filtreNiv = 0;
 
@@ -271,6 +303,7 @@
     E.onValue(E.r('places'), (s) => { places = s.val() || {}; tout(); }, refus);
     E.onValue(E.r('listes'), (s) => { listes = s.val() || {}; tout(); }, refus);
     E.onValue(E.query(E.r('presences'), E.orderByKey(), E.startAt(E.ilYaJours(35))), (s) => { hist = s.val() || {}; tout(); }, refus);
+    E.onValue(E.query(E.r('defis'), E.orderByKey(), E.startAt(E.ilYaJours(1))), (s) => { defis = s.val() || {}; tout(); }, refus);
     E.onValue(E.query(E.r('absences'), E.orderByKey(), E.startAt(E.ilYaJours(1))), (s) => { absences = s.val() || {}; tout(); }, refus);
   }
   setInterval(() => user && tout(), 20000);
@@ -303,7 +336,7 @@
   // ---------- Rendu général ----------
   function tout() {
     c = E.creneau(lundiRef(), live.forcage);
-    entete(); vuePresences(); vueCastor(); vuePlaces(); vueReglages();
+    entete(); vuePresences(); vueDefi(); vueCastor(); vuePlaces(); vueReglages();
   }
 
   function entete() {
@@ -406,6 +439,82 @@
     ecrire(E.set(E.r(`listes/J${c.jour}P${c.p}`), obj), 'Liste officielle enregistrée');
   };
 
+  // ---------- Défi ----------
+  const defiNow = () => (c && c.p && defis[c.date] && defis[c.date][`P${c.p}`]) || {};
+  const cheminDefi = () => `defis/${c.date}/P${c.p}`;
+  const triNiv = (a, b) => E.niveauDe(a) - E.niveauDe(b) || E.nom(prenoms, a).localeCompare(E.nom(prenoms, b), 'fr');
+
+  function vueDefi() {
+    const d = defiNow(), reussis = d.reussis || {}, t = d.tirage;
+    const nums = Object.keys(presentsNow()).sort(triNiv);
+    $('t-defi').textContent = `Réussites (${Object.keys(reussis).length})`;
+    $('l-defi').innerHTML = nums.length ? nums.map((n) =>
+      `<button class="tuile n${E.niveauDe(n)} ${reussis[n] ? 'ok' : ''}" data-reussi="${n}">${esc(E.nom(prenoms, n))}<small>#${n}</small></button>`).join('')
+      : `<div class="vide">${c.p ? 'Aucun élève présent.' : 'Hors période : choisis une période en haut.'}</div>`;
+    document.querySelectorAll('[data-reussi]').forEach((b) => b.onclick = () => {
+      if (t) return toast('Le tirage est déjà fait pour cette période');
+      const n = b.dataset.reussi, ch = E.r(`${cheminDefi()}/reussis/${n}`);
+      ecrire(reussis[n] ? E.remove(ch) : E.set(ch, Date.now()));
+    });
+    $('btn-tirer').disabled = !!t || !Object.keys(reussis).length;
+    if (!t) {
+      $('note-tirage').textContent = Object.keys(reussis).length ? '' : 'Valide au moins une réussite pour pouvoir tirer.';
+      $('res-tirage').innerHTML = '';
+      return;
+    }
+    $('note-tirage').textContent = `Tirage fait à ${heure(t.ts)} parmi ${t.candidats} réussite${t.candidats > 1 ? 's' : ''}.`;
+    const etat = t.credite ? '✅ Billets crédités dans le Portail'
+      : t.erreur ? `⚠️ Billets non crédités : ${esc(t.erreur)}` : '⏳ Envoi au Portail…';
+    $('res-tirage').innerHTML = t.gagnants.map((n) =>
+      `<div class="item"><div class="qui gagnant"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div><span>🎟️ +1</span></div>`).join('')
+      + `<div class="item"><div class="qui" style="font-weight:600">${etat}</div>${!t.credite && t.erreur ? '<button class="sec" id="btn-recrediter">Réessayer</button>' : ''}</div>`;
+    if ($('btn-recrediter')) $('btn-recrediter').onclick = () => crediter(t);
+  }
+
+  $('btn-tirer').onclick = () => {
+    const candidats = Object.keys(defiNow().reussis || {});
+    const n = Math.min(Math.max(1, parseInt($('nb-gagnants').value, 10) || 3), candidats.length);
+    sheet(`<h3>Tirer ${n} gagnant${n > 1 ? 's' : ''} parmi ${candidats.length} réussite${candidats.length > 1 ? 's' : ''}?</h3>
+      <div class="pile"><button class="plein" id="sh-go">🎲 Oui, on tire!</button><button class="sec" id="sh-fermer">Annuler</button></div>`);
+    $('sh-fermer').onclick = fermerSheet;
+    $('sh-go').onclick = async () => {
+      fermerSheet();
+      const gagnants = E.tirer(candidats, n);
+      const t = { gagnants, candidats: candidats.length, ts: Date.now(),
+        id: `${c.date}_P${c.p}_${Date.now().toString(36)}`, note: `Défi Math 360 · ${c.date} · P${c.p}`, credite: false };
+      await E.set(E.r(`${cheminDefi()}/tirage`), t);
+      await E.set(E.r('live/tirage'), { gagnants, candidats, ts: t.ts });
+      crediter(t);
+    };
+  };
+
+  async function crediter(t) {
+    const ch = E.r(`defis/${t.id.slice(0, 10)}/${t.id.split('_')[1]}/tirage`);
+    const pc = config.portail || {};
+    if (!pc.cle) return E.update(ch, { erreur: 'clé du Portail manquante (Réglages)' });
+    try {
+      const r = await E.portail(pc.url || E.PORTAIL_URL_DEFAUT, pc.cle, 'crediter', { numeros: t.gagnants, tirageId: t.id, note: t.note });
+      await E.update(ch, { credite: true, erreur: null, ignores: r.ignores || [] });
+      toast('Billets crédités! 🎟️');
+    } catch (e) {
+      await E.update(ch, { erreur: e.message || 'réseau' });
+    }
+  }
+
+  // ---------- Portail ----------
+  $('btn-portail').onclick = () => {
+    const url = $('portail-url').value.trim(), cle = $('portail-cle').value.trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) return toast("L'adresse doit finir par /exec");
+    if (cle.length < 20) return toast('Clé trop courte');
+    ecrire(E.set(E.r('config/portail'), { url, cle }), 'Portail enregistré');
+  };
+  $('btn-ping').onclick = async () => {
+    const pc = config.portail || {};
+    $('note-portail').textContent = 'Test en cours…';
+    try { const r = await E.portail(pc.url || E.PORTAIL_URL_DEFAUT, pc.cle, 'ping'); $('note-portail').textContent = '✅ ' + r.message; }
+    catch (e) { $('note-portail').textContent = '⚠️ ' + e.message; }
+  };
+
   // ---------- Castor ----------
   function vueCastor() {
     $('note-prochain').textContent = live.prochain ? `En attente : « ${live.prochain} »` : '';
@@ -485,6 +594,9 @@
     $('note-semaine').textContent = `Cette semaine = semaine ${sem}${c.jour ? ` (aujourd'hui : jour ${c.jour})` : ''}.`;
     $('btn-semaine').textContent = `Corriger : on est en semaine ${sem === 1 ? 2 : 1}`;
     if (document.activeElement !== $('nip')) $('nip').value = config.nip || E.NIP_DEFAUT;
+    const pc = config.portail || {};
+    if (document.activeElement !== $('portail-url')) $('portail-url').value = pc.url || E.PORTAIL_URL_DEFAUT;
+    if (document.activeElement !== $('portail-cle') && pc.cle) $('portail-cle').value = pc.cle;
   }
   $('btn-semaine').onclick = () => {
     const d = new Date(lundiRef() + 'T12:00:00'); d.setDate(d.getDate() + 7);

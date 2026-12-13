@@ -356,6 +356,17 @@
   .bulle .texte { font-size: 2rem; font-weight: 600; margin-top: 6px; line-height: 1.25; }
   .bulle .tplace { margin-top: 12px; font-size: 1.5rem; font-weight: 700; color: var(--accent); }
 
+  /* Tirage */
+  .tirage-card { background: #1B2A4A; color: #fff; border-radius: 28px; padding: 30px 36px; width: min(1100px, 94vw);
+    text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); border: 6px solid #FFD23F; }
+  .tirage-card h2 { margin: 0 0 18px; font-size: 3rem; color: #FFD23F; }
+  .roulette { font-size: 4.5rem; font-weight: 800; min-height: 1.3em; margin: 10px 0 22px; padding: 10px; border-radius: 20px; background: rgba(255,255,255,.08); }
+  .gagnants { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; min-height: 60px; }
+  .gagnants span { font-size: 2.4rem; font-weight: 800; padding: 8px 22px; border-radius: 18px; animation: pop .35s ease-out; }
+  .gagnants .n3 { background: #FBE7A1; color: #6B5310; } .gagnants .n4 { background: #CDEBC5; color: #24572A; }
+  .gagnants .n5 { background: #C9E0FA; color: #1D4A7A; } .gagnants .n6 { background: #F8C6C6; color: #7A2525; }
+  .tirage-bas { margin-top: 20px; font-size: 1.8rem; font-weight: 700; color: #FFD23F; min-height: 1.3em; }
+
   /* Clavier NIP */
   .pin { width: min(360px, 92vw); text-align: center; }
   .pin .dots { font-size: 2.2rem; letter-spacing: .4em; min-height: 1.4em; }
@@ -506,6 +517,16 @@
       <div class="texte" id="castor-texte"></div>
       <div class="tplace" id="castor-place"></div>
     </div>
+  </div>
+</div>
+
+<!-- Tirage du défi -->
+<div class="overlay" id="ov-tirage">
+  <div class="tirage-card">
+    <h2>🎲 Tirage du défi!</h2>
+    <div class="roulette" id="roulette"></div>
+    <div class="gagnants" id="gagnants"></div>
+    <div class="tirage-bas" id="tirage-bas"></div>
   </div>
 </div>
 
@@ -808,6 +829,10 @@
       }
     }
 
+    // Tirage du défi
+    const t = live.tirage;
+    if (t && t.ts > debut && (!old.tirage || old.tirage.ts !== t.ts)) animerTirage(t);
+
     // Message du castor diffusé
     const m = live.castor;
     if (m && m.ts > debut && (!old.castor || old.castor.ts !== m.ts)) {
@@ -909,6 +934,44 @@
     }
     montrerCastor(`Salut ${E.nom(prenoms, n)}!`, texte, places[n] ? `Ta place : ${places[n]}` : '');
   }
+
+  // ---------- Tirage animé ----------
+  let tirageEnCours = null;
+  function animerTirage(t) {
+    clearTimeout(tirageEnCours);
+    const ov = $('ov-tirage'), roul = $('roulette'), box = $('gagnants'), bas = $('tirage-bas');
+    box.innerHTML = ''; bas.textContent = '';
+    ov.classList.add('open');
+    const cands = (t.candidats && t.candidats.length ? t.candidats : t.gagnants).slice();
+    let i = 0;
+    const tourner = (duree, fin) => {
+      const t0 = Date.now();
+      const pas = () => {
+        const n = cands[Math.floor(Math.random() * cands.length)];
+        roul.textContent = E.nom(prenoms, n);
+        const ecoule = Date.now() - t0;
+        if (ecoule < duree) tirageEnCours = setTimeout(pas, 60 + ecoule / 18);
+        else fin();
+      };
+      pas();
+    };
+    const suivant = () => {
+      if (i >= t.gagnants.length) {
+        roul.textContent = '🎉';
+        bas.textContent = `Bravo! +1 billet pour ${t.gagnants.length > 1 ? 'chaque gagnant' : 'le gagnant'} 🎟️`;
+        tirageEnCours = setTimeout(() => ov.classList.remove('open'), 9000);
+        return;
+      }
+      tourner(i === 0 ? 2600 : 1600, () => {
+        const n = t.gagnants[i++];
+        roul.textContent = E.nom(prenoms, n);
+        box.insertAdjacentHTML('beforeend', `<span class="n${E.niveauDe(n)}">${esc(E.nom(prenoms, n))}</span>`);
+        tirageEnCours = setTimeout(suivant, 900);
+      });
+    };
+    suivant();
+  }
+  $('ov-tirage').addEventListener('click', () => { clearTimeout(tirageEnCours); $('ov-tirage').classList.remove('open'); });
 
   // ---------- Castor ----------
   let castorTimer = null;

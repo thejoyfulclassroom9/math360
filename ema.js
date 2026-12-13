@@ -185,3 +185,27 @@ export const MESSAGES_CASTOR = [
 ];
 
 export const NIP_DEFAUT = "0360";
+
+// ------------------------------------------------------------
+// 5) Portail ÉMA (Apps Script) : billets
+// ------------------------------------------------------------
+export const PORTAIL_URL_DEFAUT =
+  "https://script.google.com/macros/s/AKfycbyxVpgkzkwHmz1nH80SljjPJ1fe6kfzoZaVMC_vlCwfJsPSxbk_VPe_KhFMmsNMMEipMQ/exec";
+
+// Corps en texte simple : pas de requête préalable (CORS) avec Apps Script
+export async function portail(url, cle, action, donnees = {}) {
+  const rep = await fetch(url, { method: "POST", body: JSON.stringify({ cle, action, ...donnees }) });
+  const json = await rep.json();
+  if (!json.ok) throw new Error(json.erreur || "Erreur du Portail");
+  return json;
+}
+
+// Tirage au hasard (crypto) de n éléments
+export function tirer(liste, n) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const r = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+    [a[i], a[r]] = [a[r], a[i]];
+  }
+  return a.slice(0, Math.max(0, n));
+}
