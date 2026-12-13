@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math 360 · Listes</title>
+<style>
+  :root {
+    --bg: #F5F6F5; --panel: #FFFFFF; --text: #2E3538; --muted: #6B7678; --border: #DDE3E3;
+    --accent: #3E7C86; --accent-bg: #E7F2F3;
+    /* Couleurs des niveaux */
+    --n3: #FBE7A1; --n3t: #6B5310;   /* 3e : jaune */
+    --n4: #CDEBC5; --n4t: #24572A;   /* 4e : vert  */
+    --n5: #C9E0FA; --n5t: #1D4A7A;   /* 5e : bleu  */
+    --n6: #F8C6C6; --n6t: #7A2525;   /* 6e : rouge */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, select, input { font: inherit; }
+  button { border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; background: var(--accent-bg); color: var(--accent); }
+  button.plein { background: var(--accent); color: #fff; }
+
+  .barre { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .barre h1 { font-size: 1.2rem; margin: 0 12px 0 0; }
+  .seg { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 3px; }
+  .seg button { background: transparent; color: var(--muted); padding: 8px 14px; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .espace { flex: 1; }
+  .note { color: var(--muted); font-size: 0.85rem; }
+
+  main { padding: 20px 24px 60px; max-width: 1400px; margin: 0 auto; }
+  .entete-impr { display: none; }
+  .legende { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 18px; }
+
+  /* Pastilles de prénoms */
+  .p { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.95rem; line-height: 1.3; }
+  .p small { font-weight: 600; opacity: 0.7; font-size: 0.75rem; }
+  .p.n3 { background: var(--n3); color: var(--n3t); } .p.n4 { background: var(--n4); color: var(--n4t); }
+  .p.n5 { background: var(--n5); color: var(--n5t); } .p.n6 { background: var(--n6); color: var(--n6t); }
+  .p .freq { font-weight: 600; font-size: 0.7rem; opacity: 0.75; }
+
+  /* Vue par bloc */
+  .jour { margin-bottom: 26px; break-inside: avoid-page; }
+  .jour h2 { font-size: 1.15rem; margin: 0 0 10px; display: flex; gap: 10px; align-items: baseline; }
+  .jour h2 span { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+  .blocs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .bloc { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; break-inside: avoid; }
+  .bloc-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .bloc-tete b { font-size: 1.05rem; }
+  .bloc-tete .h { color: var(--muted); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+  .etiq { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .etiq.off { background: #E7F4EC; color: #2F6B47; }
+  .etiq.obs { background: #FBEEE3; color: #8A4E22; }
+  .etiq.vide { background: var(--bg); color: var(--muted); }
+  .noms { display: flex; flex-wrap: wrap; gap: 6px; }
+  .compte { margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+
+  /* Vue par élève */
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; vertical-align: top; }
+  th { background: var(--bg); color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: .04em; }
+  td .chip { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 8px; background: var(--accent-bg); color: var(--accent); font-weight: 700; font-size: 0.8rem; }
+  tr { break-inside: avoid; }
+
+  .accueil { max-width: 420px; margin: 18vh auto; text-align: center; }
+  .erreur { color: #B83F57; font-weight: 600; }
+
+  /* ---------- PDF / impression ---------- */
+  @page { size: letter landscape; margin: 12mm; }
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; }
+    .barre, .accueil { display: none !important; }
+    main { padding: 0; max-width: none; }
+    .entete-impr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--accent); padding-bottom: 6px; margin-bottom: 10px; }
+    .entete-impr h1 { margin: 0; font-size: 18pt; color: var(--accent); }
+    .entete-impr span { color: var(--muted); font-size: 10pt; }
+    .bloc { border-color: #cfd6d6; }
+    .jour.saut { break-before: page; }
+    .blocs { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .p { font-size: 9.5pt; padding: 2px 8px; }
+    .bloc-tete .h { font-size: 8pt; }
+    .etiq.vide { display: none; }
+    .bloc { padding: 10px 12px; }
+    th, td { font-size: 9.5pt; padding: 6px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="accueil" id="accueil">
+  <h1>Math 360 · Listes</h1>
+  <p class="note">Accès réservé à M. Stéphane.</p>
+  <button class="plein" id="btn-login">Se connecter avec Google</button>
+  <p class="erreur" id="err"></p>
+</div>
+
+<div id="appli" hidden>
+  <div class="barre">
+    <h1>Math 360 · Listes</h1>
+    <div class="seg" id="seg-vue">
+      <button data-vue="blocs" class="on">Par bloc</button>
+      <button data-vue="eleves">Par élève</button>
+    </div>
+    <select id="sel-niv">
+      <option value="0">Tous les niveaux</option><option value="3">3e</option><option value="4">4e</option><option value="5">5e</option><option value="6">6e</option>
+    </select>
+    <label class="note"><input type="checkbox" id="chk-freq" checked> Fréquence</label>
+    <span class="espace"></span>
+    <label class="note" title="Importer les prénoms sur cet ordi">Prénoms : <input type="file" id="file-prenoms" accept=".txt,.csv,text/plain"></label>
+    <button id="btn-csv">CSV</button>
+    <button class="plein" id="btn-pdf">Exporter en PDF</button>
+  </div>
+
+  <main>
+    <div class="entete-impr"><h1 id="titre-impr">Listes Math 360</h1><span id="date-impr"></span></div>
+    <div class="legende">
+      <span class="p n3">3e année</span><span class="p n4">4e année</span><span class="p n5">5e année</span><span class="p n6">6e année</span>
+      <span class="etiq off">liste officielle</span><span class="etiq obs">d'après les présences</span>
+      <span class="note" id="note-prenoms"></span>
+    </div>
+    <div id="contenu"></div>
+  </main>
+</div>
+
+<script type="module">
+  import * as E from './ema.js';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+  const nomJour = (j) => `${JOURS[(j - 1) % 5]} · semaine ${j <= 5 ? 1 : 2}`;
+
+  let prenoms = E.lirePrenoms();
+  let config = {}, hist = {}, listes = {};
+  let vue = 'blocs', niv = 0;
+
+  // ---------- Connexion ----------
+  $('btn-login').onclick = async () => {
+    try { await E.connexion(); } catch (e) { $('err').textContent = 'Connexion impossible : ' + (e.code || e.message); }
+  };
+  E.surAuth((u) => {
+    $('accueil').hidden = !!u; $('appli').hidden = !u;
+    if (!u) return;
+    const refus = (e) => { $('appli').hidden = true; $('accueil').hidden = false; $('err').textContent = `Ce compte n'a pas accès (${e.code}).`; };
+    E.onValue(E.r('config'), (s) => { config = s.val() || {}; rendre(); }, refus);
+    E.onValue(E.r('presences'), (s) => { hist = s.val() || {}; rendre(); }, refus);
+    E.onValue(E.r('listes'), (s) => { listes = s.val() || {}; rendre(); }, refus);
+  });
+
+  // ---------- Calcul des listes ----------
+  // Pour chaque bloc (jour du cycle + période) : liste officielle si confirmée,
+  // sinon tous les élèves vus à ce bloc, avec leur fréquence de présence.
+  function calculer() {
+    const lundiRef = config.lundiRef || E.LUNDI_REF_DEFAUT;
+    const blocs = {};   // "J3P9" -> { jour, p, dates:Set, vus:{num:nb}, arrivees:{num:[min retard]} }
+    const cle = (j, p) => `J${j}P${p}`;
+    for (let j = 1; j <= 10; j++) for (const p of E.MATH360[j]) blocs[cle(j, p)] = { jour: j, p, dates: new Set(), vus: {}, retards: {} };
+
+    for (const [date, periodes] of Object.entries(hist)) {
+      const j = E.jourCycle(new Date(date + 'T12:00:00'), lundiRef);
+      if (!j) continue;
+      for (const [pk, eleves] of Object.entries(periodes || {})) {
+        const p = Number(pk.slice(1));
+        const k = cle(j, p);
+        if (!blocs[k]) blocs[k] = { jour: j, p, dates: new Set(), vus: {}, retards: {}, horsMath: true };
+        const b = blocs[k]; b.dates.add(date);
+        const debut = new Date(`${date}T${E.PERIODES[p][0]}:00`).getTime();
+        for (const [n, ts] of Object.entries(eleves || {})) {
+          b.vus[n] = (b.vus[n] || 0) + 1;
+          if (typeof ts === 'number' && ts > debut + 5 * 60000) b.retards[n] = (b.retards[n] || 0) + 1;
+        }
+      }
+    }
+    for (const b of Object.values(blocs)) {
+      const off = listes[cle(b.jour, b.p)];
+      b.officielle = !!(off && Object.keys(off).length);
+      b.nums = b.officielle ? Object.keys(off) : Object.keys(b.vus);
+      b.nums.sort((a, c) => E.niveauDe(a) - E.niveauDe(c) || (prenoms[a] || a).localeCompare(prenoms[c] || c, 'fr'));
+      b.nbDates = b.dates.size;
+    }
+    return blocs;
+  }
+
+  const pastille = (n, extra = '') =>
+    `<span class="p n${E.niveauDe(n)}">${esc(prenoms[n] || '#' + n)} <small>${n}</small>${extra}</span>`;
+
+  // ---------- Rendu ----------
+  function rendre() {
+    const nP = Object.keys(prenoms).length;
+    $('note-prenoms').textContent = nP ? '' : 'Prénoms non importés sur cet ordi : seuls les # sont affichés.';
+    $('date-impr').textContent = 'Mis à jour le ' + new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+    const blocs = calculer();
+    vue === 'blocs' ? vueBlocs(blocs) : vueEleves(blocs);
+  }
+
+  function vueBlocs(blocs) {
+    $('titre-impr').textContent = 'Listes Math 360 · par bloc du cycle' + (niv ? ` · ${niv}e année` : '');
+    const freq = $('chk-freq').checked;
+    let html = '';
+    for (let j = 1; j <= 10; j++) {
+      const ps = Object.values(blocs).filter((b) => b.jour === j && !b.horsMath).sort((a, b) => a.p - b.p);
+      html += `<section class="jour ${j > 1 && (j - 1) % 2 === 0 ? 'saut' : ''}"><h2>Jour ${j} <span>${nomJour(j)}</span></h2><div class="blocs">`;
+      for (const b of ps) {
+        const nums = b.nums.filter((n) => !niv || E.niveauDe(n) === niv);
+        const etiq = b.officielle ? '<span class="etiq off">officielle</span>'
+          : b.nbDates ? `<span class="etiq obs">${b.nbDates} séance${b.nbDates > 1 ? 's' : ''}</span>` : '<span class="etiq vide">aucune donnée</span>';
+        const noms = nums.map((n) => pastille(n, freq && !b.officielle && b.nbDates > 1 ? ` <span class="freq">${b.vus[n]}/${b.nbDates}</span>` : '')).join('');
+        const parNiv = [3, 4, 5, 6].map((v) => [v, nums.filter((n) => E.niveauDe(n) === v).length]).filter(([, c]) => c)
+          .map(([v, c]) => `${c} en ${v}e`).join(' · ');
+        html += `<div class="bloc"><div class="bloc-tete"><div><b>P${b.p}</b> <span class="h">${E.PERIODES[b.p][0].replace(':', 'h')}–${E.PERIODES[b.p][1].replace(':', 'h')}</span></div>${etiq}</div>
+          <div class="noms">${noms || '<span class="note">—</span>'}</div>
+          <div class="compte">${nums.length} élève${nums.length > 1 ? 's' : ''}${parNiv ? ' · ' + parNiv : ''}</div></div>`;
+      }
+      html += '</div></section>';
+    }
+    $('contenu').innerHTML = html;
+  }
+
+  function vueEleves(blocs) {
+    $('titre-impr').textContent = 'Listes Math 360 · par élève' + (niv ? ` · ${niv}e année` : '');
+    const tous = new Set(Object.keys(prenoms));
+    Object.values(blocs).forEach((b) => b.nums.forEach((n) => tous.add(n)));
+    const nums = [...tous].filter((n) => !niv || E.niveauDe(n) === niv)
+      .sort((a, c) => E.niveauDe(a) - E.niveauDe(c) || (prenoms[a] || a).localeCompare(prenoms[c] || c, 'fr'));
+    const lignes = nums.map((n) => {
+      const mes = Object.values(blocs).filter((b) => b.nums.includes(n)).sort((a, b) => a.jour - b.jour || a.p - b.p);
+      const pres = mes.reduce((s, b) => s + (b.vus[n] || 0), 0);
+      const prevu = mes.reduce((s, b) => s + b.nbDates, 0);
+      const ret = mes.reduce((s, b) => s + (b.retards[n] || 0), 0);
+      return `<tr><td>${pastille(n)}</td>
+        <td>${mes.map((b) => `<span class="chip">J${b.jour} · P${b.p}</span>`).join('') || '<span class="note">aucun bloc</span>'}</td>
+        <td>${mes.length}</td><td>${prevu ? `${pres}/${prevu}` : '—'}</td><td>${ret || '—'}</td></tr>`;
+    }).join('');
+    $('contenu').innerHTML = `<table><thead><tr><th>Élève</th><th>Blocs Math 360</th><th>Blocs / cycle</th><th>Présences</th><th>Retards (+5 min)</th></tr></thead><tbody>${lignes}</tbody></table>`;
+  }
+
+  // ---------- Contrôles ----------
+  $('seg-vue').onclick = (e) => {
+    const v = e.target.dataset.vue; if (!v) return;
+    vue = v; document.querySelectorAll('#seg-vue button').forEach((b) => b.classList.toggle('on', b.dataset.vue === v)); rendre();
+  };
+  $('sel-niv').onchange = () => { niv = Number($('sel-niv').value); rendre(); };
+  $('chk-freq').onchange = rendre;
+  $('btn-pdf').onclick = () => window.print();
+  $('file-prenoms').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const obj = E.analyserPrenoms(await f.text());
+    if (Object.keys(obj).length) { E.enregistrerPrenoms(obj); prenoms = obj; rendre(); }
+  };
+
+  $('btn-csv').onclick = () => {
+    const blocs = calculer();
+    const lignes = [['Jour', 'Période', 'Heure', '#', 'Prénom', 'Niveau', 'Source', 'Présences']];
+    for (const b of Object.values(blocs).filter((x) => !x.horsMath).sort((a, c) => a.jour - c.jour || a.p - c.p)) {
+      for (const n of b.nums.filter((x) => !niv || E.niveauDe(x) === niv)) {
+        lignes.push([b.jour, 'P' + b.p, E.PERIODES[b.p][0], n, prenoms[n] || '', E.niveauDe(n) + 'e',
+          b.officielle ? 'officielle' : 'présences', b.nbDates ? `${b.vus[n] || 0}/${b.nbDates}` : '']);
+      }
+    }
+    const csv = '﻿' + lignes.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `listes-math360-${E.isoDate()}.csv`; a.click();
+  };
+</script>
+</body>
+</html>

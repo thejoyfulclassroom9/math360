@@ -186,8 +186,8 @@
   #settings-btn {
     display: none;
     position: fixed;
-    top: calc(10px + env(safe-area-inset-top, 0px));
-    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
     z-index: 10;
     padding: 8px 12px;
     background: var(--panel-bg);
@@ -286,6 +286,7 @@
     width: 100%; margin-top: 8px; padding: 16px; font-size: 1.35rem; border-radius: 14px;
     background: var(--accent); color: #fff;
   }
+  #arrive-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .side h3 { margin: 10px 14px 4px; font-size: 0.95rem; color: var(--muted); }
   #presents { list-style: none; margin: 0; padding: 0 10px 10px; overflow-y: auto; flex: 1; }
   #presents li {
@@ -453,6 +454,7 @@
         <input type="file" id="file-castor" accept="image/*">
       </div>
       <button class="btn-sec" id="eleve-btn">Passer en mode élève</button>
+      <a class="btn-sec" href="listes.html" target="_blank" style="text-decoration:none;border-radius:9px;font-weight:600">📋 Listes</a>
     </div>
   </div>
 
