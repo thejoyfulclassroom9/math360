@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3E7C86">
 <title>Math 360 · Télécommande</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <style>
   :root {
@@ -108,13 +109,29 @@
   .erreur { color: var(--danger); font-weight: 600; margin-top: 12px; }
   .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--text); color: var(--bg);
     padding: 10px 16px; border-radius: 999px; font-weight: 600; z-index: 30; display: none; max-width: 90vw; text-align: center; }
+
+  /* ===== Thème « Dojo de l'encre » ===== */
+  :root, :root:not([x]) {
+    --bg: #F3EEE4; --panel: #FBF8F2; --text: #1D1B19; --muted: #7C756C; --border: #D9D0C1;
+    --accent: #1D1B19; --accent-bg: #ECE5D8; --castor: #1D1B19; --castor-bg: #ECE5D8;
+  }
+  html, body { font-family: "Zen Maru Gothic", system-ui, sans-serif; }
+  .titre, h2, h3, .accueil h1 { font-family: "Shippori Mincho B1", Georgia, serif; }
+  header, nav { border-color: #1D1B19; border-width: 2px; }
+  .carte { border: 2px solid #1D1B19; }
+  button.plein { background: #1D1B19; color: #F3EEE4; }
+  .nv3, .gr-niv.g3 { --c: #E2B21F; } .nv4, .gr-niv.g4 { --c: #3C9A68; } .nv5, .gr-niv.g5 { --c: #3558A8; } .nv6, .gr-niv.g6 { --c: #D2412F; }
+  .nv { background: var(--c) !important; }
+  .gr-niv { background: #FBF8F2 !important; color: #1D1B19 !important; border-left: 8px solid var(--c); font-family: "Shippori Mincho B1", serif; }
+  nav button img { height: 26px; }
+  nav button.on img { filter: none; }
 </style>
 </head>
 <body>
 
 <!-- Écran de connexion -->
 <div class="accueil" id="accueil">
-  <div class="gros">🦫</div>
+  <div class="gros"><img src="theme/castor-salut.png" alt="" style="height:140px"></div>
   <h1>Math 360 · Télécommande</h1>
   <p class="note">Accès réservé à M. Stéphane.</p>
   <button class="plein" id="btn-login">Se connecter avec Google</button>
@@ -263,10 +280,10 @@
   </main>
 
   <nav id="nav">
-    <button data-v="presences" class="on"><span>✋</span>Présences</button>
-    <button data-v="defi"><span>🎯</span>Défi</button>
-    <button data-v="castor"><span>🦫</span>Castor</button>
-    <button data-v="places"><span>🪑</span>Places</button>
+    <button data-v="presences" class="on"><img src="theme/ico-main.png" alt="">Présences</button>
+    <button data-v="defi"><img src="theme/ico-cible.png" alt="">Défi</button>
+    <button data-v="castor"><img src="theme/castor-salut.png" alt="">Castor</button>
+    <button data-v="places"><img src="theme/ico-coussin.png" alt="">Places</button>
     <button data-v="reglages"><span>⚙️</span>Réglages</button>
   </nav>
 </div>
@@ -565,7 +582,7 @@
     const etat = t.credite ? '✅ Billets crédités dans le Portail'
       : t.erreur ? `⚠️ Billets non crédités : ${esc(t.erreur)}` : '⏳ Envoi au Portail…';
     $('res-tirage').innerHTML = t.gagnants.map((n) =>
-      `<div class="item"><div class="qui gagnant"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div><span>🎟️ +1</span></div>`).join('')
+      `<div class="item"><div class="qui gagnant"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div><span><img src="theme/ico-billet.png" alt="billet" style="height:22px;vertical-align:middle"> +1</span></div>`).join('')
       + `<div class="item"><div class="qui" style="font-weight:600">${etat}</div>${!t.credite && t.erreur ? '<button class="sec" id="btn-recrediter">Réessayer</button>' : ''}</div>`
       + `<div class="item"><button class="danger" id="btn-annuler-tirage" style="width:100%">Annuler ce tirage</button></div>`;
     if ($('btn-recrediter')) $('btn-recrediter').onclick = () => crediter(t);

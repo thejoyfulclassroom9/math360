@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Minuteur Math 360</title>
+<title>Math 360 · Dojo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
     box-sizing: border-box;
@@ -380,6 +382,185 @@
   .pin .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
   .pin .keys button { font-size: 1.6rem; padding: 16px 0; background: var(--bg); color: var(--text); border: 1px solid var(--border); }
   @media (prefers-reduced-motion: reduce) { .castor-card { animation: none; } }
+
+  /* =====================================================================
+     THÈME « DOJO DE L'ENCRE » — encre noire sur washi, ceintures de couleur
+     ===================================================================== */
+  :root {
+    --washi: #F3EEE4; --washi-2: #ECE5D8; --ink: #1D1B19; --ink-2: #4A4540; --ink-soft: #8C857C;
+    --n3: #E2B21F; --n4: #3C9A68; --n5: #3558A8; --n6: #D2412F;
+    --n3-bg: #FBF1CF; --n4-bg: #DCEFE3; --n5-bg: #DCE4F5; --n6-bg: #F8DDD8;
+    --bg: var(--washi); --panel-bg: #FBF8F2; --text: var(--ink); --muted: var(--ink-soft); --border: #D9D0C1;
+    --timer-normal: var(--ink); --timer-normal-bg: #FBF8F2;
+    --timer-pause: var(--n5); --timer-pause-bg: #FBF8F2;
+    --timer-collation: var(--n4); --timer-collation-bg: #FBF8F2;
+    --timer-defi: var(--n6); --timer-defi-bg: #FBF8F2;
+    --timer-done: var(--ink); --timer-done-bg: #FBF8F2;
+    --image-panel-bg: var(--washi);
+    --accent: var(--ink); --castor: var(--ink); --castor-bg: #FBF8F2;
+    --titre: "Shippori Mincho B1", "Yu Mincho", Georgia, serif;
+    --texte: "Zen Maru Gothic", "Segoe UI", system-ui, sans-serif;
+  }
+  body {
+    font-family: var(--texte);
+    background-color: var(--washi);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.55), transparent 60%);
+  }
+  button { font-family: var(--texte); }
+
+  /* Cadres à l'encre */
+  .image-panel, .timer-panel, .side {
+    border: 3px solid var(--ink); border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px;
+    box-shadow: 4px 5px 0 rgba(29,27,25,.12);
+  }
+  .image-panel { background: var(--washi); }
+  .image-panel img { mix-blend-mode: multiply; }
+  .timer-panel { position: relative; overflow: hidden; }
+  .timer-panel::before {               /* enso discret derrière les chiffres */
+    content: ""; position: absolute; width: min(46vh, 38vw); aspect-ratio: 1; opacity: .07;
+    background: url(theme/enso.png) center / contain no-repeat; pointer-events: none;
+  }
+  .time-display { font-family: var(--titre); font-weight: 800; letter-spacing: .02em; position: relative; }
+  .status-badge { font-family: var(--titre); letter-spacing: .3em; position: relative; }
+  .timer-panel.state-defi .status-badge::before { content: "◉ "; }
+
+  /* Boutons */
+  #start-btn { background: var(--ink); color: var(--washi); }
+  .btn-sec, #reset-btn { border: 2px solid var(--ink) !important; background: #FBF8F2 !important; color: var(--ink) !important; }
+
+  /* Colonne des présents */
+  .side { background: #FBF8F2; }
+  .side-head { position: relative; padding-top: 0; border-bottom: 2px solid var(--ink); }
+  .bandeau {
+    height: clamp(70px, 13vh, 130px); margin: 0 -14px 6px; background: url(theme/banniere.jpg) center 35% / cover no-repeat;
+    mix-blend-mode: multiply; position: relative;
+  }
+  .slogan {
+    position: absolute; left: 14px; bottom: 6px; font-family: var(--titre); font-weight: 700; color: var(--ink);
+    font-size: clamp(.8rem, 1.1vw, 1.05rem); background: rgba(251,248,242,.78); padding: 2px 8px; border-radius: 6px;
+  }
+  .slot { font-family: var(--titre); color: var(--ink-2); }
+  #arrive-btn {
+    background: var(--ink); color: var(--washi); border-radius: 10px 14px 10px 16px; font-family: var(--titre);
+    display: flex; align-items: center; justify-content: center; gap: 12px; letter-spacing: .03em;
+  }
+  #arrive-btn img { height: 1.6em; filter: invert(1); }
+  .side h3 { font-family: var(--titre); color: var(--ink); }
+  #presents .el {
+    background: #FFFDF8; color: var(--ink); border: 2px solid var(--ink); border-left-width: calc(var(--fs) * .45);
+    border-radius: calc(var(--fs) * .3); font-family: var(--texte); font-weight: 900;
+  }
+  #presents .el.n3 { border-left-color: var(--n3); background: var(--n3-bg); }
+  #presents .el.n4 { border-left-color: var(--n4); background: var(--n4-bg); }
+  #presents .el.n5 { border-left-color: var(--n5); background: var(--n5-bg); }
+  #presents .el.n6 { border-left-color: var(--n6); background: var(--n6-bg); }
+  #presents .el.nouveau { animation: arrivee .9s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes arrivee { 0% { transform: scale(.3) rotate(-6deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  #presents .place { background: var(--ink); color: var(--washi); }
+
+  /* Fenêtres */
+  .overlay { background: rgba(29,27,25,.5); backdrop-filter: blur(2px); }
+  .card { background: #FBF8F2; border: 3px solid var(--ink); border-radius: 16px 22px 14px 24px; }
+  .card h2 { font-family: var(--titre); }
+  .grid button { background: #FFFDF8; color: var(--ink); border: 2px solid var(--ink); font-family: var(--titre); }
+  .tabs button { font-family: var(--titre); border: 2px solid var(--ink); background: #FFFDF8; color: var(--ink); }
+  .tabs button[data-nv="3"] { border-bottom: 6px solid var(--n3); } .tabs button[data-nv="4"] { border-bottom: 6px solid var(--n4); }
+  .tabs button[data-nv="5"] { border-bottom: 6px solid var(--n5); } .tabs button[data-nv="6"] { border-bottom: 6px solid var(--n6); }
+  .tabs button.on { background: var(--ink); color: var(--washi); }
+  .yes { background: var(--ink); color: var(--washi); }
+
+  /* Le castor sensei (rouleau qui se déroule) */
+  .castor-card {
+    background: #FBF8F2; color: var(--ink); border: 3px solid var(--ink); border-radius: 10px;
+    box-shadow: 0 0 0 10px #FBF8F2, 0 0 0 13px var(--ink), 0 30px 60px rgba(0,0,0,.35);
+    animation: deroule .55s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes deroule { 0% { transform: scaleX(.05); opacity: .2; } 60% { transform: scaleX(1.03); opacity: 1; } 100% { transform: scaleX(1); } }
+  .castor-avatar { width: 230px; height: 230px; font-size: 150px; }
+  .castor-avatar img { animation: salut 1.2s ease-out; }
+  @keyframes salut { 0% { transform: translateY(30px) scale(.8); opacity: 0; } 50% { transform: translateY(-6px) rotate(-3deg); opacity: 1; } 100% { transform: none; } }
+  .bulle { background: transparent; padding: 10px 6px; }
+  .bulle:before { display: none; }
+  .bulle .qui { font-family: var(--titre); color: var(--ink); font-size: 3rem; display: inline-block; position: relative; padding-bottom: 6px; }
+  .bulle .qui::after {               /* coup de pinceau sous le nom */
+    content: ""; position: absolute; left: -6%; right: -6%; bottom: -14px; height: 26px;
+    background: var(--trait, var(--ink)); -webkit-mask: url(theme/trait.png) center / 100% 100% no-repeat; mask: url(theme/trait.png) center / 100% 100% no-repeat;
+    animation: pinceau .7s .25s both ease-out;
+  }
+  @keyframes pinceau { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .bulle .texte { font-family: var(--texte); font-weight: 700; margin-top: 22px; min-height: 1.3em; }
+  .bulle .tplace { color: var(--ink); font-family: var(--titre); }
+  .bulle .tplace:not(:empty)::before { content: "🪑 "; }
+  .castor-card.n3 { --trait: var(--n3); } .castor-card.n4 { --trait: var(--n4); }
+  .castor-card.n5 { --trait: var(--n5); } .castor-card.n6 { --trait: var(--n6); }
+
+  /* Grue qui s'envole vers la colonne */
+  .grue-vol { position: fixed; width: 110px; z-index: 60; pointer-events: none; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.15)); }
+
+  /* Grands moments : défi, pause, collation, fin */
+  #ov-phase { position: fixed; inset: 0; z-index: 55; display: none; align-items: center; justify-content: center;
+    background: rgba(243,238,228,.94); overflow: hidden; }
+  #ov-phase.open { display: flex; }
+  .phase-scene { position: relative; width: min(1100px, 92vw); height: min(620px, 80vh); display: flex; align-items: center; justify-content: center; }
+  .phase-fond { position: absolute; inset: 0; background: center / contain no-repeat; mix-blend-mode: multiply;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at center, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at center, #000 70%, transparent 100%); }
+  .phase-titre { position: relative; font-family: var(--titre); font-weight: 800; font-size: clamp(4rem, 11vw, 10rem); color: var(--ink);
+    text-shadow: 0 0 30px #FBF8F2, 0 0 12px #FBF8F2; letter-spacing: .06em; }
+  .phase-castor { position: absolute; right: 2%; bottom: 0; height: 58%; }
+  .anneau { position: absolute; width: 70%; left: 15%; top: 38%; opacity: .9; }
+  /* Défi : le portail s'ouvre */
+  #ov-phase.defi .phase-fond { background-image: url(theme/defi.jpg); animation: portail 1.6s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes portail { 0% { transform: scale(.2) rotate(-90deg); opacity: 0; filter: blur(6px); } 70% { transform: scale(1.05) rotate(4deg); opacity: 1; filter: none; } 100% { transform: scale(1) rotate(0); } }
+  #ov-phase.defi .phase-titre { color: var(--n6); animation: frappe .5s 1s both cubic-bezier(.3,1.6,.5,1); }
+  @keyframes frappe { 0% { transform: scale(2.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  #ov-phase.defi .anneau { animation: tourne 3s linear infinite; filter: drop-shadow(0 0 8px rgba(210,65,47,.7)); }
+  #ov-phase.defi .anneau.b { animation-direction: reverse; top: 48%; width: 60%; left: 20%; }
+  @keyframes tourne { from { transform: rotateX(70deg) rotateZ(0); } to { transform: rotateX(70deg) rotateZ(360deg); } }
+  #ov-phase .phase-castor { animation: entre .7s 1.2s both cubic-bezier(.2,1.3,.4,1); }
+  @keyframes entre { from { transform: translateX(60vw); } to { transform: none; } }
+  .tache { position: absolute; width: 18%; opacity: 0; animation: tache .6s both ease-out; }
+  @keyframes tache { 0% { transform: scale(.1); opacity: 0; } 40% { opacity: .9; } 100% { transform: scale(1); opacity: .85; } }
+  /* Pause et collation : douceur */
+  #ov-phase.pause .phase-fond { background-image: url(theme/pause.jpg); animation: fondu 1s both; }
+  #ov-phase.collation .phase-fond { background-image: url(theme/collation.jpg); animation: fondu 1s both; }
+  #ov-phase.pause .phase-titre { color: var(--n5); animation: fondu 1s .4s both; }
+  #ov-phase.collation .phase-titre { color: var(--n4); animation: fondu 1s .4s both; }
+  #ov-phase.fin .phase-titre { animation: fondu 1s .3s both; }
+  #ov-phase.fin .enso-fin { position: absolute; width: min(60vh, 50vw); animation: enso 1.4s both ease-out; opacity: .9; }
+  @keyframes enso { from { transform: rotate(-200deg) scale(.5); opacity: 0; } to { transform: none; opacity: .9; } }
+  @keyframes fondu { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .petale-chute { position: fixed; top: -60px; width: 34px; z-index: 56; pointer-events: none; animation: chute linear both; }
+  @keyframes chute { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+
+  /* Pétales qui flottent très lentement en arrière-plan */
+  .petale-fond { position: fixed; width: 28px; opacity: .22; pointer-events: none; z-index: 0; animation: flotte linear infinite; }
+  @keyframes flotte { from { transform: translate(-10vw, 0) rotate(0); } to { transform: translate(110vw, 18vh) rotate(540deg); } }
+
+  /* Tirage : l'enso tourne, les gagnants apparaissent avec leur ceinture */
+  .tirage-card { background: #FBF8F2; color: var(--ink); border: 3px solid var(--ink); position: relative; overflow: hidden; }
+  .tirage-card h2 { color: var(--ink); font-family: var(--titre); }
+  .tirage-card::before { content: ""; position: absolute; width: 520px; height: 520px; left: 50%; top: 50%; margin: -260px 0 0 -260px;
+    background: url(theme/enso.png) center / contain no-repeat; opacity: .12; animation: tourne-plat 6s linear infinite; }
+  @keyframes tourne-plat { to { transform: rotate(360deg); } }
+  .roulette { background: transparent; font-family: var(--titre); position: relative; }
+  .gagnants span { border: 2px solid var(--ink); border-left-width: 14px; font-family: var(--texte); font-weight: 900; }
+  .gagnants .n3 { background: var(--n3-bg); color: var(--ink); border-left-color: var(--n3); }
+  .gagnants .n4 { background: var(--n4-bg); color: var(--ink); border-left-color: var(--n4); }
+  .gagnants .n5 { background: var(--n5-bg); color: var(--ink); border-left-color: var(--n5); }
+  .gagnants .n6 { background: var(--n6-bg); color: var(--ink); border-left-color: var(--n6); }
+  .tirage-bas { color: var(--ink); font-family: var(--titre); }
+  .tirage-castor { position: absolute; right: 18px; bottom: 10px; height: 170px; animation: saut 1s ease-in-out infinite alternate; }
+  @keyframes saut { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+
+  #musique-widget { background: var(--ink); color: var(--washi); border: none; }
+  #lock-btn { color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    .petale-fond, .petale-chute, .grue-vol { display: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -502,8 +683,9 @@
 
     <aside class="side" id="side">
       <div class="side-head">
+        <div class="bandeau"><span class="slogan">Des racines pour grandir, des ailes pour s'envoler</span></div>
         <div class="slot" id="slot-label">—</div>
-        <button id="arrive-btn">✋ Je suis arrivé!</button>
+        <button id="arrive-btn"><img src="theme/ico-main.png" alt="">Je suis arrivé!</button>
       </div>
       <h3 id="presents-title">Présents (0)</h3>
       <div id="presents"></div>
@@ -535,10 +717,14 @@
   </div>
 </div>
 
+<!-- Grands moments (défi, pause, collation, fin) -->
+<div id="ov-phase"><div class="phase-scene" id="phase-scene"></div></div>
+
 <!-- Tirage du défi -->
 <div class="overlay" id="ov-tirage">
   <div class="tirage-card">
-    <h2>🎲 Tirage du défi!</h2>
+    <h2>Tirage du défi</h2>
+    <img class="tirage-castor" src="theme/castor-saute.png" alt="">
     <div class="roulette" id="roulette"></div>
     <div class="gagnants" id="gagnants"></div>
     <div class="tirage-bas" id="tirage-bas"></div>
@@ -574,13 +760,14 @@
   const timerPanel = $('timer-panel');
 
   // ---------- Images ----------
-  const images = { base: null, pause: null, collation: null, defi: null };
+  const DEFAUTS = { base: 'theme/decompte.jpg', pause: 'theme/pause.jpg', collation: 'theme/collation.jpg', defi: 'theme/defi.jpg' };
+  const images = { ...DEFAUTS };
 
   function bindImage(inputId, key) {
     $(inputId).addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      if (images[key]) URL.revokeObjectURL(images[key]);
+      if (images[key] && images[key].startsWith('blob:')) URL.revokeObjectURL(images[key]);
       images[key] = URL.createObjectURL(file);
       refresh();
     });
@@ -648,9 +835,14 @@
 
   const LABELS = { normal: 'En cours', pause: 'Pause', collation: 'Collation', defi: 'Défi!', done: 'Terminé' };
 
+  let etatPrecedent = null;
   function setState(state) {
     timerPanel.className = `timer-panel state-${state}`;
     statusBadge.textContent = LABELS[state];
+    if (state !== etatPrecedent) {
+      if (etatPrecedent !== null && timerInterval) window.dispatchEvent(new CustomEvent('ema-phase', { detail: state }));
+      etatPrecedent = state;
+    }
   }
 
   function currentState() {
@@ -748,6 +940,7 @@
   let hist = {};             // math360/presences (35 derniers jours)
   let listes = {};           // math360/listes (listes officielles)
   let c = null;              // créneau courant
+  let nouveau = null;        // dernier élève inscrit (petite animation)
   let connecte = false;
   const debut = Date.now();  // pour ignorer les vieilles commandes au chargement
 
@@ -755,9 +948,9 @@
   const presentsNow = () => (c && c.p && hist[c.date] && hist[c.date][`P${c.p}`]) || {};
 
   // ---------- Avatar du castor (gardé sur cet ordi) ----------
-  function afficherAvatar() {
+  function afficherAvatar(pose = 'salut') {
     const data = localStorage.getItem('ema_castor_img');
-    $('castor-avatar').innerHTML = data ? `<img src="${data}" alt="Castor">` : '🦫';
+    $('castor-avatar').innerHTML = `<img src="${data || `theme/castor-${pose}.png`}" alt="Castor">`;
   }
   afficherAvatar();
   $('file-castor').addEventListener('change', (e) => {
@@ -855,7 +1048,8 @@
     // Message du castor diffusé
     const m = live.castor;
     if (m && m.ts > debut && (!old.castor || old.castor.ts !== m.ts)) {
-      montrerCastor(m.pour ? E.nom(prenoms, m.pour) : 'Le castor dit…', m.texte, '');
+      montrerCastor(m.pour ? E.nom(prenoms, m.pour) : 'Le sensei dit…', m.texte, '',
+        { pose: /^Bravo/.test(m.texte || '') ? 'saute' : 'rouleau', niveau: m.pour ? E.niveauDe(m.pour) : 0, duree: 6000 });
     }
     tick();
   }
@@ -875,7 +1069,7 @@
     $('presents').innerHTML = [3, 4, 5, 6].map((nv) => {
       const g = nums.filter((n) => E.niveauDe(n) === nv).sort(tri);
       return g.length ? `<div class="groupe">${g.map((n) =>
-        `<span class="el n${nv}">${esc(E.nom(prenoms, n))}${places[n] ? `<span class="place">${esc(places[n])}</span>` : ''}</span>`).join('')}</div>` : '';
+        `<span class="el n${nv}${n === nouveau ? ' nouveau' : ''}">${esc(E.nom(prenoms, n))}${places[n] ? `<span class="place">${esc(places[n])}</span>` : ''}</span>`).join('')}</div>` : '';
     }).join('');
     ajuster();
   }
@@ -951,7 +1145,9 @@
       const banque = (config.messages && config.messages.length) ? config.messages : E.MESSAGES_CASTOR;
       texte = banque[Math.floor(Math.random() * banque.length)];
     }
-    montrerCastor(`Salut ${E.nom(prenoms, n)}!`, texte, places[n] ? `Ta place : ${places[n]}` : '');
+    nouveau = n; setTimeout(() => { if (nouveau === n) nouveau = null; }, 3000);
+    montrerCastor(`Salut ${E.nom(prenoms, n)}!`, texte, places[n] ? `Ta place : ${places[n]}` : '',
+      { pose: 'salut', niveau: E.niveauDe(n), apres: envolerGrue });
   }
 
   // ---------- Musique (MP3 gardés dans le navigateur de cet ordi) ----------
@@ -1021,6 +1217,47 @@
   }
   chargerPistes();
 
+  // ---------- Grands moments : défi, pause, collation, fin ----------
+  const SCENES = {
+    defi: { titre: 'Défi!', html: `<img class="anneau" src="theme/anneau-1.png" alt=""><img class="anneau b" src="theme/anneau-2.png" alt="">
+      <img class="tache" src="theme/encre-3.png" style="left:4%;top:8%;animation-delay:.9s" alt="">
+      <img class="tache" src="theme/encre-2.png" style="right:6%;top:4%;animation-delay:1.05s" alt="">
+      <img class="tache" src="theme/encre-1.png" style="left:10%;bottom:6%;animation-delay:1.2s" alt="">
+      <img class="phase-castor" src="theme/castor-pointe.png" alt="">`, duree: 4200 },
+    pause: { titre: 'Pause', html: '', duree: 3200 },
+    collation: { titre: 'Collation!', html: '', duree: 3600, petales: 14 },
+    done: { titre: 'Terminé', html: `<img class="enso-fin" src="theme/enso.png" alt="">`, duree: 3600, classe: 'fin' }
+  };
+  let phaseTimer = null;
+  window.addEventListener('ema-phase', (e) => {
+    const sc = SCENES[e.detail]; if (!sc) return;
+    const ov = $('ov-phase');
+    ov.className = 'open ' + (sc.classe || e.detail);
+    $('phase-scene').innerHTML = `<div class="phase-fond"></div>${sc.html}<div class="phase-titre">${sc.titre}</div>`;
+    if (sc.petales) pluieDePetales(sc.petales);
+    clearTimeout(phaseTimer);
+    phaseTimer = setTimeout(() => { ov.className = ''; }, sc.duree);
+  });
+  $('ov-phase').addEventListener('click', () => { $('ov-phase').className = ''; });
+  function pluieDePetales(n) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('img'); p.className = 'petale-chute'; p.src = `theme/petale-${1 + i % 4}.png`;
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.setProperty('--dx', (Math.random() * 30 - 15) + 'vw');
+      p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      p.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+      p.style.animationDelay = (Math.random() * 1.2) + 's';
+      document.body.appendChild(p); setTimeout(() => p.remove(), 6000);
+    }
+  }
+  // Quelques pétales qui traversent l'écran très lentement (presque invisibles)
+  for (let i = 0; i < 4; i++) {
+    const p = document.createElement('img'); p.className = 'petale-fond'; p.src = `theme/petale-${1 + i}.png`; p.alt = '';
+    p.style.top = (8 + i * 22) + 'vh'; p.style.animationDuration = (70 + i * 17) + 's'; p.style.animationDelay = (-i * 23) + 's';
+    document.body.appendChild(p);
+  }
+
   // ---------- Tirage animé ----------
   let tirageEnCours = null;
   function animerTirage(t) {
@@ -1044,7 +1281,7 @@
     const suivant = () => {
       if (i >= t.gagnants.length) {
         roul.textContent = '🎉';
-        bas.textContent = `Bravo! +1 billet pour ${t.gagnants.length > 1 ? 'chaque gagnant' : 'le gagnant'} 🎟️`;
+        bas.innerHTML = `Bravo! +1 billet pour ${t.gagnants.length > 1 ? 'chaque gagnant' : 'le gagnant'} <img src="theme/ico-billet.png" alt="" style="height:1.4em;vertical-align:middle">`;
         tirageEnCours = setTimeout(() => ov.classList.remove('open'), 9000);
         return;
       }
@@ -1061,13 +1298,40 @@
 
   // ---------- Castor ----------
   let castorTimer = null;
-  function montrerCastor(qui, texte, place) {
+  let ecriture = null;
+  function montrerCastor(qui, texte, place, opts = {}) {
+    const carte = document.querySelector('.castor-card');
+    carte.className = 'castor-card' + (opts.niveau ? ' n' + opts.niveau : '');
+    afficherAvatar(opts.pose || 'salut');
     $('castor-qui').textContent = qui;
-    $('castor-texte').textContent = texte || '';
     $('castor-place').textContent = place || '';
-    $('ov-castor').classList.add('open');
+    // le texte s'écrit lettre par lettre
+    clearInterval(ecriture);
+    const t = texte || ''; let k = 0; $('castor-texte').textContent = '';
+    ecriture = setInterval(() => { $('castor-texte').textContent = t.slice(0, ++k); if (k >= t.length) clearInterval(ecriture); }, 28);
+    const ov = $('ov-castor');
+    ov.classList.remove('open'); void ov.offsetWidth; ov.classList.add('open');   // relance l'animation
     clearTimeout(castorTimer);
-    castorTimer = setTimeout(() => $('ov-castor').classList.remove('open'), 4000);
+    const duree = Math.max(opts.duree || 4000, 2200 + t.length * 30);
+    castorTimer = setTimeout(() => { ov.classList.remove('open'); if (opts.apres) opts.apres(); }, duree);
+  }
+
+  // Une grue en origami s'envole de la fenêtre vers la colonne des présents
+  function envolerGrue() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cible = $('presents').getBoundingClientRect();
+    const g = document.createElement('img'); g.className = 'grue-vol'; g.src = 'theme/grue-1.png';
+    document.body.appendChild(g);
+    const x0 = innerWidth * .45, y0 = innerHeight * .55, x1 = cible.left + cible.width * .4, y1 = cible.top + 30;
+    const t0 = performance.now(), D = 1400; let f = 0;
+    const pas = (now) => {
+      const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 2);
+      const x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - Math.sin(p * Math.PI) * innerHeight * .22;
+      g.style.transform = `translate(${x - 55}px, ${y - 40}px) scale(${1 - p * .45}) rotate(${-10 + p * 20}deg)`;
+      if (++f % 6 === 0) g.src = `theme/grue-${1 + (f / 6) % 3}.png`;
+      p < 1 ? requestAnimationFrame(pas) : g.remove();
+    };
+    requestAnimationFrame(pas);
   }
   $('ov-castor').addEventListener('click', () => $('ov-castor').classList.remove('open'));
 
