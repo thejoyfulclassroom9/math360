@@ -467,8 +467,10 @@
       : t.erreur ? `⚠️ Billets non crédités : ${esc(t.erreur)}` : '⏳ Envoi au Portail…';
     $('res-tirage').innerHTML = t.gagnants.map((n) =>
       `<div class="item"><div class="qui gagnant"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div><span>🎟️ +1</span></div>`).join('')
-      + `<div class="item"><div class="qui" style="font-weight:600">${etat}</div>${!t.credite && t.erreur ? '<button class="sec" id="btn-recrediter">Réessayer</button>' : ''}</div>`;
+      + `<div class="item"><div class="qui" style="font-weight:600">${etat}</div>${!t.credite && t.erreur ? '<button class="sec" id="btn-recrediter">Réessayer</button>' : ''}</div>`
+      + `<div class="item"><button class="danger" id="btn-annuler-tirage" style="width:100%">Annuler ce tirage</button></div>`;
     if ($('btn-recrediter')) $('btn-recrediter').onclick = () => crediter(t);
+    $('btn-annuler-tirage').onclick = () => annulerTirage(t);
   }
 
   $('btn-tirer').onclick = () => {
@@ -499,6 +501,25 @@
     } catch (e) {
       await E.update(ch, { erreur: e.message || 'réseau' });
     }
+  }
+
+  function annulerTirage(t) {
+    sheet(`<h3>Annuler ce tirage?</h3>
+      <div class="note">Les billets donnés seront retirés du Portail. Les réussites restent cochées : tu pourras refaire le tirage.</div>
+      <div class="pile" style="margin-top:12px"><button class="danger" id="sh-oui">Oui, annuler le tirage</button><button class="sec" id="sh-fermer">Garder</button></div>`);
+    $('sh-fermer').onclick = fermerSheet;
+    $('sh-oui').onclick = async () => {
+      fermerSheet();
+      const ch = E.r(`defis/${t.id.slice(0, 10)}/${t.id.split('_')[1]}/tirage`);
+      const pc = config.portail || {};
+      try {
+        if (t.credite || t.erreur) {
+          const r = await E.portail(pc.url || E.PORTAIL_URL_DEFAUT, pc.cle, 'annuler', { tirageId: t.id });
+          toast(`${r.retires} billet${r.retires > 1 ? 's' : ''} retiré${r.retires > 1 ? 's' : ''}`);
+        }
+        await E.remove(ch);
+      } catch (e) { toast('Annulation impossible : ' + e.message); }
+    };
   }
 
   // ---------- Portail ----------
