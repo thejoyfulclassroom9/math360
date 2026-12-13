@@ -522,7 +522,7 @@
     const tri = (a, b) => E.nom(prenoms, a).localeCompare(E.nom(prenoms, b), 'fr');
     return [3, 4, 5, 6].map((nv) => {
       const g = nums.filter((n) => E.niveauDe(n) === nv).sort(tri);
-      return g.length ? `<div class="gr-niv g${nv}">${NOMS_NIV[nv]} (${g.length})</div>${g.map(ligne).join('')}` : '';
+      return g.length ? `<div class="gr-niv g${nv}"><img src="theme/embleme-${nv}.png" alt="" style="height:24px;vertical-align:middle;margin-right:6px">${NOMS_NIV[nv]} (${g.length})</div>${g.map(ligne).join('')}` : '';
     }).join('');
   }
 
@@ -647,8 +647,13 @@
   const cheminDefi = () => `defis/${c.date}/P${c.p}`;
   const triNiv = (a, b) => E.niveauDe(a) - E.niveauDe(b) || E.nom(prenoms, a).localeCompare(E.nom(prenoms, b), 'fr');
 
+  // Réussites des élèves présents seulement (ignore les restes de tests ou les élèves retirés)
+  const reussisPresents = () => {
+    const r = defiNow().reussis || {}, pres = presentsNow();
+    return Object.fromEntries(Object.entries(r).filter(([n]) => pres[n]));
+  };
   function vueDefi() {
-    const d = defiNow(), reussis = d.reussis || {}, t = d.tirage;
+    const d = defiNow(), reussis = reussisPresents(), t = d.tirage;
     const nums = Object.keys(presentsNow()).sort(triNiv);
     $('t-defi').textContent = `Réussites (${Object.keys(reussis).length})`;
     $('l-defi').innerHTML = nums.length ? nums.map((n) =>
@@ -677,7 +682,7 @@
   }
 
   $('btn-tirer').onclick = () => {
-    const candidats = Object.keys(defiNow().reussis || {});
+    const candidats = Object.keys(reussisPresents());
     const n = Math.min(Math.max(1, parseInt($('nb-gagnants').value, 10) || 3), candidats.length);
     sheet(`<h3>Tirer ${n} gagnant${n > 1 ? 's' : ''} parmi ${candidats.length} réussite${candidats.length > 1 ? 's' : ''}?</h3>
       <div class="pile"><button class="plein" id="sh-go">🎲 Oui, on tire!</button><button class="sec" id="sh-fermer">Annuler</button></div>`);

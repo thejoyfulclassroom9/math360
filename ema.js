@@ -180,7 +180,7 @@ export const POLICES_PRENOMS = {
   boku: { nom: "Yuji Boku (pinceau épais)", css: "'Yuji Boku', serif", gf: "Yuji+Boku" },
   maru: { nom: "Zen Maru Gothic (actuelle)", css: "'Zen Maru Gothic', sans-serif", gf: null }
 };
-export const POLICE_DEFAUT = "yuji";
+export const POLICE_DEFAUT = "shojumaru";
 
 export const MESSAGES_CASTOR = [
   "Bonne journée!", "Content de te voir!", "Prêt pour un défi?",

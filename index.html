@@ -400,7 +400,7 @@
     --accent: var(--ink); --castor: var(--ink); --castor-bg: #FBF8F2;
     --titre: "Shippori Mincho B1", "Yu Mincho", Georgia, serif;
     --texte: "Zen Maru Gothic", "Segoe UI", system-ui, sans-serif;
-    --police-prenoms: 'Yuji Syuku', "Shippori Mincho B1", serif; --poids-prenoms: 400;
+    --police-prenoms: 'Shojumaru', "Shippori Mincho B1", serif; --poids-prenoms: 400;
   }
   /* Image du décompte : bords fondus dans le papier */
   .image-panel img {
@@ -466,9 +466,10 @@
     position: absolute; left: 10px; bottom: 6px; width: 104px; height: 118px; border-radius: 50% 50% 14px 14px;
     background: #FBF8F2; border: 3px solid var(--ink); display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
   }
-  #arrive-btn .ic img { height: 108px; }
+  #arrive-btn .ic img { width: 100%; height: 100%; padding: 6px 4px 0; object-fit: contain; object-position: center bottom;
+    transform: translateX(7%); }   /* le bandeau dépasse à droite : on recentre le corps */
   #arrive-btn:not(:disabled):active .ic img { animation: courbette .8s ease-in-out; }
-  @keyframes courbette { 50% { transform: rotate(-6deg) translateY(4px); } }
+  @keyframes courbette { 50% { transform: translateX(7%) rotate(-6deg) translateY(4px); } }
   .side h3 { font-family: var(--titre); color: var(--ink); }
   #presents .el {
     background: #FFFDF8; color: var(--ink); border: 2px solid var(--ink); border-left-width: calc(var(--fs) * .45);
@@ -481,6 +482,11 @@
   #presents .el.nouveau { animation: arrivee .9s cubic-bezier(.2,1.4,.4,1); }
   @keyframes arrivee { 0% { transform: scale(.3) rotate(-6deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
   #presents .place { background: var(--ink); color: var(--washi); }
+  /* Emblèmes de niveau : renard 3e, tortue 4e, grue 5e, koï 6e */
+  #presents .groupe { align-items: center; }
+  #presents .emb { height: calc(var(--fs) * 2.1); flex: 0 0 auto; margin-right: calc(var(--fs) * .1); }
+  .tabs button { display: inline-flex; align-items: center; gap: 12px; padding: 8px 24px 8px 12px; font-size: 1.6rem; }
+  .tabs button .emb { height: 2.4em; }
 
   /* Fenêtres */
   .overlay { background: rgba(29,27,25,.5); backdrop-filter: blur(2px); }
@@ -992,7 +998,7 @@
   const presentsNow = () => (c && c.p && hist[c.date] && hist[c.date][`P${c.p}`]) || {};
 
   // ---------- Avatar du castor (gardé sur cet ordi) ----------
-  function afficherAvatar(pose = 'salut') {
+  function afficherAvatar(pose = 'medite') {
     const data = localStorage.getItem('ema_castor_img');
     $('castor-avatar').innerHTML = `<img src="${data || `theme/castor-${pose}.png`}" alt="Castor">`;
   }
@@ -1106,7 +1112,7 @@
     const m = live.castor;
     if (m && m.ts > debut && (!old.castor || old.castor.ts !== m.ts)) {
       montrerCastor(m.pour ? E.nom(prenoms, m.pour) : 'Le sensei dit…', m.texte, '',
-        { pose: /^Bravo/.test(m.texte || '') ? 'saute' : 'rouleau', niveau: m.pour ? E.niveauDe(m.pour) : 0, duree: 6000 });
+        { pose: /^Bravo/.test(m.texte || '') ? 'saute' : 'medite', niveau: m.pour ? E.niveauDe(m.pour) : 0, duree: 6000 });
     }
     tick();
   }
@@ -1125,7 +1131,7 @@
     const tri = (a, b) => E.nom(prenoms, a).localeCompare(E.nom(prenoms, b), 'fr');
     $('presents').innerHTML = [3, 4, 5, 6].map((nv) => {
       const g = nums.filter((n) => E.niveauDe(n) === nv).sort(tri);
-      return g.length ? `<div class="groupe">${g.map((n) =>
+      return g.length ? `<div class="groupe"><img class="emb" src="theme/embleme-${nv}.png" alt="${nv}e">${g.map((n) =>
         `<span class="el n${nv}${n === nouveau ? ' nouveau' : ''}">${esc(E.nom(prenoms, n))}${places[n] ? `<span class="place">${esc(places[n])}</span>` : ''}</span>`).join('')}</div>` : '';
     }).join('');
     ajuster();
@@ -1168,7 +1174,7 @@
       html += `<div class="sub">Élèves attendus</div>${tuiles(att)}<div class="sub">Pas dans la liste?</div>`;
     }
     html += `<div class="tabs">${[3, 4, 5, 6].map((nv) =>
-      `<button data-nv="${nv}" class="${niveau === nv ? 'on' : ''}">${nv}e année</button>`).join('')}</div>`;
+      `<button data-nv="${nv}" class="${niveau === nv ? 'on' : ''}"><img class="emb" src="theme/embleme-${nv}.png" alt="">${nv}e année</button>`).join('')}</div>`;
     if (niveau) {
       const liste = tous.filter((n) => E.niveauDe(n) === niveau);
       html += liste.length ? tuiles(liste)
@@ -1208,7 +1214,7 @@
     nouveau = n; setTimeout(() => { if (nouveau === n) nouveau = null; }, 3000);
     montrerCastor(`Salut ${E.nom(prenoms, n)}!`, (perso ? 'Message de M. Stéphane :\n' : '') + texte,
       places[n] ? `Ta place : ${places[n]}` : '',
-      { pose: perso ? 'rouleau' : 'salut', niveau: E.niveauDe(n), perso: !!perso, attendre: true, apres: envolerGrue });
+      { pose: perso ? 'rouleau' : 'medite', niveau: E.niveauDe(n), perso: !!perso, attendre: true, apres: envolerGrue });
   }
 
   // ---------- Musique : un dossier du portable, des listes ----------
@@ -1449,7 +1455,7 @@
     if (castorApres) { const f = castorApres; castorApres = null; f(); }
     const carte = document.querySelector('.castor-card');
     carte.className = 'castor-card' + (opts.niveau ? ' n' + opts.niveau : '') + (opts.perso ? ' perso' : '');
-    afficherAvatar(opts.pose || 'salut');
+    afficherAvatar(opts.pose || 'medite');
     $('castor-qui').textContent = qui;
     $('castor-place').textContent = place || '';
     $('castor-lu').classList.remove('on');
