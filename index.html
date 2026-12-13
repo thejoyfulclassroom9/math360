@@ -245,7 +245,7 @@
   @media (prefers-reduced-motion: reduce) { .timer-panel.state-done { animation: none; } }
 
   .time-display {
-    font-size: clamp(4rem, 14vw, 11rem);
+    font-size: clamp(3.5rem, 10vw, 10rem);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -275,7 +275,7 @@
   .main { flex-direction: row; }
   .stage { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
   .side {
-    display: none; width: clamp(230px, 22vw, 340px); flex: 0 0 auto;
+    display: none; width: clamp(360px, 40vw, 820px); flex: 0 0 auto;
     background: var(--panel-bg); border: 1px solid var(--border); border-radius: 18px;
     flex-direction: column; overflow: hidden;
   }
@@ -288,17 +288,18 @@
   }
   #arrive-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .side h3 { margin: 10px 14px 4px; font-size: 0.95rem; color: var(--muted); }
-  #presents { list-style: none; margin: 0; padding: 0 10px 10px; overflow-y: auto; flex: 1; }
-  #presents li {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    padding: 8px 8px; border-bottom: 1px solid var(--border); font-size: 1.15rem; font-weight: 600;
+  #presents { flex: 1; min-height: 0; overflow: hidden; padding: 4px 12px 12px; --fs: 24px; font-size: var(--fs); }
+  #presents .groupe { display: flex; flex-wrap: wrap; gap: calc(var(--fs) * 0.3); margin-bottom: calc(var(--fs) * 0.45); }
+  #presents .el {
+    display: inline-flex; align-items: center; gap: calc(var(--fs) * 0.35);
+    padding: calc(var(--fs) * 0.22) calc(var(--fs) * 0.5); border-radius: calc(var(--fs) * 0.5);
+    font-weight: 700; line-height: 1.15; white-space: nowrap;
   }
-  #presents li { border-radius: 12px; margin-bottom: 6px; border-bottom: none; padding: 8px 12px; }
-  #presents li.n3 { background: #FBE7A1; color: #6B5310; } #presents li.n4 { background: #CDEBC5; color: #24572A; }
-  #presents li.n5 { background: #C9E0FA; color: #1D4A7A; } #presents li.n6 { background: #F8C6C6; color: #7A2525; }
+  #presents .n3 { background: #FBE7A1; color: #6B5310; } #presents .n4 { background: #CDEBC5; color: #24572A; }
+  #presents .n5 { background: #C9E0FA; color: #1D4A7A; } #presents .n6 { background: #F8C6C6; color: #7A2525; }
   #presents .place {
-    font-size: 0.8rem; font-weight: 700; background: rgba(255,255,255,.7); color: var(--castor);
-    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    font-size: 0.62em; font-weight: 700; background: rgba(255,255,255,.75); color: #5a3d28;
+    padding: 0.15em 0.55em; border-radius: 999px;
   }
 
   /* Mode élève : aucun réglage visible */
@@ -481,7 +482,7 @@
         <button id="arrive-btn">✋ Je suis arrivé!</button>
       </div>
       <h3 id="presents-title">Présents (0)</h3>
-      <ul id="presents"></ul>
+      <div id="presents"></div>
     </aside>
   </div>
 </div>
@@ -826,10 +827,28 @@
     const pres = presentsNow();
     const nums = Object.keys(pres).sort((a, b) => pres[a] - pres[b]);
     $('presents-title').textContent = `Présents (${nums.length})`;
-    $('presents').innerHTML = nums.map((n) =>
-      `<li class="n${E.niveauDe(n)}"><span>${esc(E.nom(prenoms, n))}</span>${places[n] ? `<span class="place">${esc(places[n])}</span>` : ''}</li>`
-    ).join('');
+    const tri = (a, b) => E.nom(prenoms, a).localeCompare(E.nom(prenoms, b), 'fr');
+    $('presents').innerHTML = [3, 4, 5, 6].map((nv) => {
+      const g = nums.filter((n) => E.niveauDe(n) === nv).sort(tri);
+      return g.length ? `<div class="groupe">${g.map((n) =>
+        `<span class="el n${nv}">${esc(E.nom(prenoms, n))}${places[n] ? `<span class="place">${esc(places[n])}</span>` : ''}</span>`).join('')}</div>` : '';
+    }).join('');
+    ajuster();
   }
+
+  // Taille de police la plus grande possible sans barre de défilement
+  function ajuster() {
+    const box = $('presents');
+    if (!box.clientHeight) return;
+    let lo = 9, hi = 44;
+    while (hi - lo > 0.5) {
+      const mid = (lo + hi) / 2;
+      box.style.setProperty('--fs', mid + 'px');
+      (box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1) ? lo = mid : hi = mid;
+    }
+    box.style.setProperty('--fs', lo + 'px');
+  }
+  window.addEventListener('resize', ajuster);
 
   // ---------- Inscription : « Je suis arrivé! » ----------
   const ov = $('ov-arrive'), body = $('arrive-body');
@@ -899,7 +918,7 @@
     $('castor-place').textContent = place || '';
     $('ov-castor').classList.add('open');
     clearTimeout(castorTimer);
-    castorTimer = setTimeout(() => $('ov-castor').classList.remove('open'), 5000);
+    castorTimer = setTimeout(() => $('ov-castor').classList.remove('open'), 4000);
   }
   $('ov-castor').addEventListener('click', () => $('ov-castor').classList.remove('open'));
 
