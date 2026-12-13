@@ -186,6 +186,35 @@ export const MESSAGES_CASTOR = [
 
 export const NIP_DEFAUT = "0360";
 
+// Comportements (id stable, emoji, libellé court pour le bouton, texte complet)
+export const DESIRABLES = [
+  { id: "d1", e: "🗃️", c: "Bac bien rangé", t: "Bien ranger son bac" },
+  { id: "d2", e: "📍", c: "Bonne place", t: "Choisir une bonne place pour travailler" },
+  { id: "d3", e: "🤝", c: "Aide un camarade", t: "Aider un(e) camarade de classe" },
+  { id: "d4", e: "🥤", c: "Bon usage des verres", t: "Utiliser correctement les verres pour demander de l'aide" },
+  { id: "d5", e: "🔉", c: "Bon ton de voix", t: "Avoir un ton de voix approprié" },
+  { id: "d6", e: "⏰", c: "Ponctuel", t: "Être ponctuel" },
+  { id: "d7", e: "🧹", c: "Aide pour la classe", t: "Aider à faire quelque chose pour la classe" },
+  { id: "d8", e: "🚪", c: "Portes bleue/rouge", t: "Entrer par la porte bleue et attendre l'enseignant; sortir par la porte rouge" },
+  { id: "d9", e: "🧮", c: "Soin du matériel", t: "Utiliser correctement le matériel de mathématique et en prendre soin" },
+  { id: "d10", e: "🦫", c: "Autonomie", t: "Faire preuve d'autonomie" },
+  { id: "d11", e: "📝", c: "Bon endroit d'éval", t: "Utiliser les endroits prévus pour faire son évaluation" }
+];
+export const INDESIRABLES = [
+  { id: "i1", e: "🥤", c: "Lance des verres", t: "Lancer des verres" },
+  { id: "i2", e: "🚷", c: "Sort sans permission", t: "Sortir de la classe sans autorisation" },
+  { id: "i3", e: "📢", c: "Parle trop fort", t: "Parler trop fort" },
+  { id: "i4", e: "💤", c: "Ne travaille pas", t: "Ne pas travailler" },
+  { id: "i5", e: "🗃️", c: "Bac pas rangé", t: "Ne pas ranger son bac" },
+  { id: "i6", e: "🚶", c: "Se lève sans raison", t: "Se lever sans raison" },
+  { id: "i7", e: "😣", c: "Dérange un camarade", t: "Déranger un(e) camarade de classe" },
+  { id: "i8", e: "🔧", c: "Mauvais usage matériel", t: "Utiliser incorrectement du matériel de classe" },
+  { id: "i9", e: "🙅", c: "Refuse de changer de place", t: "Refuser un changement de place" },
+  { id: "i10", e: "🪑", c: "Plus d'une chaise", t: "Utiliser plus d'une chaise ou d'un banc à la fois" },
+  { id: "i11", e: "💻", c: "Mauvais usage de l'ordi", t: "Utiliser incorrectement son ordinateur" }
+];
+export const COMP = Object.fromEntries([...DESIRABLES, ...INDESIRABLES].map((x) => [x.id, x]));
+
 // ------------------------------------------------------------
 // 5) Portail ÉMA (Apps Script) : billets
 // ------------------------------------------------------------

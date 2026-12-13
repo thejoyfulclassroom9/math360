@@ -86,6 +86,14 @@
     padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(110%); transition: transform .2s ease, visibility .2s; visibility: hidden; }
   .sheet.on { transform: translateY(0); visibility: visible; } .sheet-fond.on { display: block; }
   .sheet h3 { margin: 0 0 12px; font-size: 1.25rem; }
+  .sheet { max-height: 88vh; overflow-y: auto; }
+  .comps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .comps button { text-align: left; padding: 10px 10px; font-size: .88rem; line-height: 1.2; border-radius: 10px; }
+  .comps .cd { background: #E7F4EC; color: #2F6B47; }
+  .comps .ci { background: #FBEBEE; color: #A33A50; }
+  .titre-comp { font-size: .85rem; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
+  .b-d { background: #E7F4EC; color: #2F6B47; } .b-i { background: #FBEBEE; color: #A33A50; }
+  .toast button { margin-left: 10px; padding: 6px 10px; background: var(--accent); color: #fff; }
 
   .accueil { max-width: 420px; margin: 18vh auto 0; text-align: center; padding: 20px; }
   .accueil .gros { font-size: 64px; }
@@ -259,7 +267,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   let prenoms = E.lirePrenoms();
-  let config = {}, live = {}, places = {}, hist = {}, listes = {}, absences = {}, defis = {};
+  let config = {}, live = {}, places = {}, hist = {}, listes = {}, absences = {}, defis = {}, comps = {};
   let c = null, user = null;
   let filtreNiv = 0;
 
@@ -270,9 +278,15 @@
   const absentsNow = () => (c && c.p && absences[c.date] && absences[c.date][`P${c.p}`]) || {};
   const heure = (ts) => new Date(ts).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
 
-  function toast(t) {
-    const el = $('toast'); el.textContent = t; el.style.display = 'block';
-    clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = 'none', 2200);
+  function toast(t, action, fn) {
+    const el = $('toast'); el.textContent = t;
+    if (action) {
+      const b = document.createElement('button'); b.textContent = action;
+      b.onclick = () => { el.style.display = 'none'; fn(); };
+      el.appendChild(b);
+    }
+    el.style.display = 'block';
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = 'none', action ? 4500 : 2200);
   }
   const ecrire = (promesse, ok) => promesse.then(() => ok && toast(ok)).catch((e) => toast('Erreur : ' + (e.code || e.message)));
 
@@ -303,6 +317,7 @@
     E.onValue(E.r('places'), (s) => { places = s.val() || {}; tout(); }, refus);
     E.onValue(E.r('listes'), (s) => { listes = s.val() || {}; tout(); }, refus);
     E.onValue(E.query(E.r('presences'), E.orderByKey(), E.startAt(E.ilYaJours(35))), (s) => { hist = s.val() || {}; tout(); }, refus);
+    E.onValue(E.query(E.r('comportements'), E.orderByKey(), E.startAt(E.ilYaJours(1))), (s) => { comps = s.val() || {}; tout(); }, refus);
     E.onValue(E.query(E.r('defis'), E.orderByKey(), E.startAt(E.ilYaJours(1))), (s) => { defis = s.val() || {}; tout(); }, refus);
     E.onValue(E.query(E.r('absences'), E.orderByKey(), E.startAt(E.ilYaJours(1))), (s) => { absences = s.val() || {}; tout(); }, refus);
   }
@@ -355,6 +370,13 @@
   }
 
   // ---------- Présences ----------
+  const compsNow = () => (c && c.p && comps[c.date] && comps[c.date][`P${c.p}`]) || {};
+  function compteComps(n) {
+    let d = 0, i = 0;
+    Object.values(compsNow()).forEach((x) => { if (x.num === n) (x.id[0] === 'd' ? d++ : i++); });
+    return (d ? `<span class="badge b-d">👍 ${d}</span>` : '') + (i ? `<span class="badge b-i">⚠️ ${i}</span>` : '');
+  }
+
   function vuePresences() {
     const pres = presentsNow(), abs = absentsNow();
     const att = E.attendus(c, hist, listes, lundiRef());
@@ -366,6 +388,7 @@
       <div class="item tap" data-pres="${n}">
         <div class="qui"><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))}<span class="num">#${n}</span></div>
         ${att.nums.length && !setAtt.has(n) ? '<span class="badge b-new">nouveau</span>' : ''}
+        ${compteComps(n)}
         ${places[n] ? `<span class="badge b-place">${esc(places[n])}</span>` : ''}
         <span class="heure">${heure(pres[n])}</span>
       </div>`).join('') : `<div class="vide">${c.p ? 'Personne encore.' : 'Hors période : choisis une période en haut.'}</div>`;
@@ -397,16 +420,41 @@
   }
 
   function fichePresent(n) {
-    sheet(`<h3>${esc(E.nom(prenoms, n))} <span class="num">#${n}</span></h3>
+    const bouton = (x, cl) => `<button class="${cl}" data-comp="${x.id}">${x.e} ${esc(x.c)}</button>`;
+    const miens = Object.entries(compsNow()).filter(([, x]) => x.num === n).sort((a, b) => b[1].ts - a[1].ts);
+    sheet(`<h3><span class="nv nv${E.niveauDe(n)}"></span>${esc(E.nom(prenoms, n))} <span class="num">#${n}</span></h3>
+      <div class="titre-comp">👍 Comportements désirables</div>
+      <div class="comps">${E.DESIRABLES.map((x) => bouton(x, 'cd')).join('')}</div>
+      <div class="titre-comp">⚠️ Comportements indésirables</div>
+      <div class="comps">${E.INDESIRABLES.map((x) => bouton(x, 'ci')).join('')}</div>
+      ${miens.length ? `<div class="titre-comp">Notés pendant cette période</div><div class="carte">${miens.map(([k, x]) =>
+        `<div class="item"><div class="qui" style="font-weight:500">${E.COMP[x.id] ? E.COMP[x.id].e + ' ' + esc(E.COMP[x.id].c) : x.id}</div><span class="heure">${heure(x.ts)}</span><button class="sec" data-delcomp="${k}" aria-label="Effacer">✕</button></div>`).join('')}</div>` : ''}
+      <div class="titre-comp">Place et présence</div>
       <div class="pile">
         <label class="note">Place attribuée</label>
         <select id="sh-place">${optionsPlaces(n)}</select>
         <button class="danger" id="sh-retirer">Retirer de la liste des présents</button>
         <button class="sec" id="sh-fermer">Fermer</button>
       </div>`);
+    document.querySelectorAll('[data-comp]').forEach((b) => b.onclick = () => noterComp(n, b.dataset.comp));
+    document.querySelectorAll('[data-delcomp]').forEach((b) => b.onclick = () => {
+      E.remove(E.r(`comportements/${c.date}/P${c.p}/${b.dataset.delcomp}`)).then(() => { toast('Effacé'); fichePresent(n); });
+    });
     $('sh-place').onchange = () => majPlace(n, $('sh-place').value);
     $('sh-retirer').onclick = () => { ecrire(E.remove(E.r(`presences/${c.date}/P${c.p}/${n}`)), 'Retiré'); fermerSheet(); };
     $('sh-fermer').onclick = fermerSheet;
+  }
+
+  function noterComp(n, id) {
+    const x = E.COMP[id];
+    fermerSheet();
+    E.push(E.r(`comportements/${c.date}/P${c.p}`), { num: n, id, ts: Date.now() }).then(() => {
+      const qui = E.nom(prenoms, n);
+      if (id[0] === 'd') {
+        toast(`👍 ${qui} : ${x.c}`, '📣 Au TBI', () =>
+          ecrire(E.set(E.r('live/castor'), { texte: `Bravo! ${x.e} ${x.t}`, pour: n, ts: Date.now() }), 'Affiché au tableau'));
+      } else toast(`⚠️ ${qui} : ${x.c}`);
+    }).catch((e) => toast('Erreur : ' + (e.code || e.message)));
   }
 
   function ficheAttendu(n) {

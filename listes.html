@@ -133,7 +133,7 @@
   const nomJour = (j) => `${JOURS[(j - 1) % 5]} · semaine ${j <= 5 ? 1 : 2}`;
 
   let prenoms = E.lirePrenoms();
-  let config = {}, hist = {}, listes = {};
+  let config = {}, hist = {}, listes = {}, comps = {};
   let vue = 'blocs', niv = 0;
 
   // ---------- Connexion ----------
@@ -147,6 +147,7 @@
     E.onValue(E.r('config'), (s) => { config = s.val() || {}; rendre(); }, refus);
     E.onValue(E.r('presences'), (s) => { hist = s.val() || {}; rendre(); }, refus);
     E.onValue(E.r('listes'), (s) => { listes = s.val() || {}; rendre(); }, refus);
+    E.onValue(E.r('comportements'), (s) => { comps = s.val() || {}; rendre(); }, refus);
   });
 
   // ---------- Calcul des listes ----------
@@ -224,6 +225,10 @@
     Object.values(blocs).forEach((b) => b.nums.forEach((n) => tous.add(n)));
     const nums = [...tous].filter((n) => !niv || E.niveauDe(n) === niv)
       .sort((a, c) => E.niveauDe(a) - E.niveauDe(c) || (prenoms[a] || a).localeCompare(prenoms[c] || c, 'fr'));
+    const cpt = {};
+    Object.values(comps).forEach((jour) => Object.values(jour || {}).forEach((per) => Object.values(per || {}).forEach((x) => {
+      const o = cpt[x.num] = cpt[x.num] || { d: 0, i: 0 }; x.id[0] === 'd' ? o.d++ : o.i++;
+    })));
     const lignes = nums.map((n) => {
       const mes = Object.values(blocs).filter((b) => b.nums.includes(n)).sort((a, b) => a.jour - b.jour || a.p - b.p);
       const pres = mes.reduce((s, b) => s + (b.vus[n] || 0), 0);
@@ -231,9 +236,10 @@
       const ret = mes.reduce((s, b) => s + (b.retards[n] || 0), 0);
       return `<tr><td>${pastille(n)}</td>
         <td>${mes.map((b) => `<span class="chip">J${b.jour} · P${b.p}</span>`).join('') || '<span class="note">aucun bloc</span>'}</td>
-        <td>${mes.length}</td><td>${prevu ? `${pres}/${prevu}` : '—'}</td><td>${ret || '—'}</td></tr>`;
+        <td>${mes.length}</td><td>${prevu ? `${pres}/${prevu}` : '—'}</td><td>${ret || '—'}</td>
+        <td>${cpt[n] && cpt[n].d ? '👍 ' + cpt[n].d : '—'}</td><td>${cpt[n] && cpt[n].i ? '⚠️ ' + cpt[n].i : '—'}</td></tr>`;
     }).join('');
-    $('contenu').innerHTML = `<table><thead><tr><th>Élève</th><th>Blocs Math 360</th><th>Blocs / cycle</th><th>Présences</th><th>Retards (+5 min)</th></tr></thead><tbody>${lignes}</tbody></table>`;
+    $('contenu').innerHTML = `<table><thead><tr><th>Élève</th><th>Blocs Math 360</th><th>Blocs / cycle</th><th>Présences</th><th>Retards (+5 min)</th><th>Désirables</th><th>Indésirables</th></tr></thead><tbody>${lignes}</tbody></table>`;
   }
 
   // ---------- Contrôles ----------
