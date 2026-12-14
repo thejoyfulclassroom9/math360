@@ -458,18 +458,18 @@
   /* « Je suis arrivé(e)! » en bas à droite, à la portée des plus petits */
   .side-pied { padding: 10px 12px 12px; border-top: 2px solid var(--ink); }
   #arrive-btn {
-    width: 100%; margin: 0; padding: 14px 18px 14px 120px; position: relative; min-height: 92px;
+    width: 100%; margin: 0; padding: 12px 24px; min-height: 104px;
     background: var(--ink); color: var(--washi); border-radius: 10px 14px 10px 16px; font-family: var(--titre);
-    font-size: clamp(1.4rem, 2vw, 2.1rem); display: flex; align-items: center; justify-content: center; letter-spacing: .03em;
+    font-size: clamp(1.4rem, 2vw, 2.1rem); display: flex; align-items: center; justify-content: center; gap: 22px; letter-spacing: .03em;
   }
   #arrive-btn .ic {
-    position: absolute; left: 10px; bottom: 6px; width: 104px; height: 118px; border-radius: 50% 50% 14px 14px;
-    background: #FBF8F2; border: 3px solid var(--ink); display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
+    flex: 0 0 auto; width: 96px; height: 96px; border-radius: 50%;
+    background: #FBF8F2; border: 3px solid #FBF8F2; box-shadow: 0 0 0 2px var(--ink) inset;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
-  #arrive-btn .ic img { width: 100%; height: 100%; padding: 6px 4px 0; object-fit: contain; object-position: center bottom;
-    transform: translateX(7%); }   /* le bandeau dépasse à droite : on recentre le corps */
+  #arrive-btn .ic img { width: 100%; height: 100%; transform: scale(1.08) translateY(3%); object-fit: contain; object-position: center; }
   #arrive-btn:not(:disabled):active .ic img { animation: courbette .8s ease-in-out; }
-  @keyframes courbette { 50% { transform: translateX(7%) rotate(-6deg) translateY(4px); } }
+  @keyframes courbette { 50% { transform: scale(1.08) translateY(6%) rotate(-6deg); } }
   .side h3 { font-family: var(--titre); color: var(--ink); }
   #presents .el {
     background: #FFFDF8; color: var(--ink); border: 2px solid var(--ink); border-left-width: calc(var(--fs) * .45);
@@ -699,10 +699,6 @@
         <label for="file-prenoms">Prénoms (fichier .txt, reste sur cet ordi)</label>
         <input type="file" id="file-prenoms" accept=".txt,.csv,text/plain">
       </div>
-      <div class="field">
-        <label for="file-castor">Image du castor</label>
-        <input type="file" id="file-castor" accept="image/*">
-      </div>
       <button class="btn-sec" id="musique-dossier">🎵 Choisir le dossier de musique</button>
       <span class="status" id="musique-statut"></span>
       <button class="btn-sec" id="eleve-btn">Passer en mode élève</button>
@@ -735,7 +731,7 @@
       <h3 id="presents-title">Présents (0)</h3>
       <div id="presents"></div>
       <div class="side-pied">
-        <button id="arrive-btn"><span class="ic"><img src="theme/castor-salut.png" alt=""></span>Je suis arrivé(e)!</button>
+        <button id="arrive-btn"><span class="ic"><img src="theme/castor-bouton.png" alt=""></span>Je suis arrivé(e)!</button>
       </div>
     </aside>
   </div>
@@ -997,25 +993,12 @@
   const lundiRef = () => config.lundiRef || E.LUNDI_REF_DEFAUT;
   const presentsNow = () => (c && c.p && hist[c.date] && hist[c.date][`P${c.p}`]) || {};
 
-  // ---------- Avatar du castor (gardé sur cet ordi) ----------
+  // ---------- Avatar du castor : toujours les poses du thème ----------
+  try { localStorage.removeItem('ema_castor_img'); } catch {}   // efface l'ancien castor importé (rétro)
   function afficherAvatar(pose = 'medite') {
-    const data = localStorage.getItem('ema_castor_img');
-    $('castor-avatar').innerHTML = `<img src="${data || `theme/castor-${pose}.png`}" alt="Castor">`;
+    $('castor-avatar').innerHTML = `<img src="theme/castor-${pose}.png" alt="Castor">`;
   }
   afficherAvatar();
-  $('file-castor').addEventListener('change', (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, 384 / Math.max(img.width, img.height));
-      const cv = document.createElement('canvas');
-      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      try { localStorage.setItem('ema_castor_img', cv.toDataURL('image/png')); } catch {}
-      afficherAvatar();
-    };
-    img.src = URL.createObjectURL(f);
-  });
 
   // ---------- Prénoms (gardés sur cet ordi) ----------
   $('file-prenoms').addEventListener('change', async (e) => {
